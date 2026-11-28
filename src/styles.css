@@ -337,6 +337,10 @@ h1 { font-size: 3.2rem; line-height: 1.04; font-weight: 670; }
 @media (max-width: 680px) {
   .header-content { grid-template-columns: 1fr auto; gap: 0 .6rem; padding-top: .55rem; }
   .header-content nav { grid-row: 2; grid-column: 1 / -1; gap: 1.15rem; }
+  .title-row { padding-block: 1.1rem .7rem; gap: .4rem; }
+  .mix-panel { padding-top: .9rem; }
+  .day-list { margin-top: .8rem; }
+  .day-row { padding-block: .5rem; }
   .reservation-list li { align-items: start; flex-direction: column; }
 }
 
