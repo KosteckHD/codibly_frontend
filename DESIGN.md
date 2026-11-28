@@ -15,7 +15,7 @@ colors:
   on-green: "#ffffff"
   selected-day: "#edf2e5"
   selected-date: "#eaf0e0"
-  field-line: "#aebdb0"
+  field-line: "#768b7c"
   occupied: "#7d4f27"
   error: "#8c311c"
   wind: "#39684f"
@@ -145,6 +145,8 @@ Green identifies the brand and the confirmed booking action. Pine anchors the re
 
 Wind, nuclear, solar, biomass, hydro, gas, imports, coal and other each have a dedicated chart color. Use the same mapping in the bar and its breakdown. An amber-brown dot marks a date with bookings, and rust text marks an error on light surfaces. Both states have a written equivalent.
 
+The dark theme uses a deep green canvas (`#101a15`) with lighter green panels (`#19271f`), light text (`#e6eee7`) and a brighter green focus stroke (`#a9cf97`). The recommendation retains its pine surface and lime action. Use the semantic variables in `src/styles.css` so all labels and controls follow the chosen theme.
+
 ## Typography
 
 Use the bundled variable Instrument Sans face with a sans-serif fallback. The page heading uses close tracking and steps from 3.5rem to 2.65rem at the single-column breakpoint. Section headings share that tracking. Labels use sentence case. Use tabular figures for the recommended time and clean-energy and fuel percentages.
@@ -153,7 +155,7 @@ Use the bundled variable Instrument Sans face with a sans-serif fallback. The pa
 
 Centre content within 1180px, with 2.5rem page gutters at full width. The forecast grid gives the mix panel 1.92 shares of the available column space for every share given to the recommendation. The full-width booking panel puts the calendar beside the form, with bookings below both.
 
-At 950px and below, reduce gutters to 1.5rem and narrow the gap between panels. At 730px and below, switch both grids to one column with 1rem page gutters and move the calendar divider above it. At 420px and below, compact the header and panels and use two columns for the fuel breakdown. Keep all six duration choices and all seven calendar dates visible in their rows.
+At 950px and below, reduce gutters to 1.5rem and narrow the gap between panels. At 780px and below, switch both grids to one column with 1rem page gutters and move the calendar divider above it. At 680px, move section links below the brand and preferences. At 420px, compact the header and panels and use two columns for the fuel breakdown. Keep all six duration choices and all seven calendar dates visible in their rows.
 
 ## Elevation & Depth
 
@@ -167,9 +169,10 @@ Use 15px corners for main panels, 8px for action buttons and icon tiles, and 7px
 
 - **Actions.** Use lime for “Use this time”, green for “Confirm booking”, and outlined buttons for retry, cancellation and calendar paging. Buttons and booking fields have a 44px baseline height. Show a 2px focus outline with a 3px offset, green on paper and lime on pine. Button color and border transitions take 150ms and are disabled with reduced motion.
 - **Forecast day row.** Keep the date, proportional bar, available and expected intervals, and clean share aligned. Give the selected row a tinted fill and describe the cleanest available day with the leaf icon and “Cleanest” label. Show the selected day's fuel names and percentages beneath the comparison.
+- **Half-hour chart.** Use a 0–100% scale and mark missing intervals with dashes. A labelled native range control selects an interval and exposes its time and value as text. Display UTC offsets on clock-change days.
 - **Recommendation.** Present the one- to six-hour choices as a labelled radio group. Put the local date, 24-hour interval and average clean share together above the forecast action. Add the end date when the window crosses midnight and show the offsets when they differ.
 - **Booking form and calendar.** Keep visible labels above fields, pair date and start time, and display UK local time alongside the native controls. Show the charger’s rolling seven-day range with weekday and date labels. The selected day has a pressed state, and the detail area lists its booked intervals or explains that it has none.
-- **Navigation and feedback.** Keep the brand and the two section links in the header. Put loading, empty and error text in the affected area so the user can connect the message with the forecast, calendar or booking action.
+- **Navigation and feedback.** Keep the brand, section links and preferences in the header. Put loading, empty and error text in the affected area so the user can connect the message with the forecast, calendar or booking action.
 
 ## Do's and Don'ts
 

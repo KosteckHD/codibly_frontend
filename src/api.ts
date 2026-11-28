@@ -1,8 +1,13 @@
+import type { Message } from './messages';
+
+export type CleanTimeline = { startsAt: string; shares: (number | null)[] };
+
 export type EnergyDay = {
   date: string;
   expectedSlots: number;
   availableSlots: number;
   cleanShare: number | null;
+  cleanTimeline?: CleanTimeline;
   mix: { fuel: string; share: number }[];
 };
 
@@ -24,18 +29,18 @@ class ApiError extends Error {
   }
 }
 
-const knownErrors: Record<string, string> = {
-  CHARGER_OCCUPIED: 'That charger is already booked for part of this time. Choose another time or charger.',
-  CHARGER_NOT_FOUND: 'This charger is no longer available. Reload the page to see the current list.',
-  FORECAST_UNAVAILABLE: 'The UK energy feed is temporarily unavailable. Try again shortly.',
-  INVALID_INPUT: 'Check the date, time and charging duration, then try again.',
-  RESERVATION_NOT_FOUND: 'This booking is no longer available in this browser.',
-  SESSION_REQUIRED: 'Your booking session could not be started. Try again with cookies enabled.',
-  START_IN_PAST: 'Choose a start time in the future.',
-};
+const knownErrors = new Map<string, Message>([
+  ['CHARGER_OCCUPIED', 'chargerOccupied'],
+  ['CHARGER_NOT_FOUND', 'chargerMissing'],
+  ['FORECAST_UNAVAILABLE', 'forecastUnavailable'],
+  ['INVALID_INPUT', 'invalidInput'],
+  ['RESERVATION_NOT_FOUND', 'reservationMissing'],
+  ['SESSION_REQUIRED', 'sessionRequired'],
+  ['START_IN_PAST', 'past'],
+]);
 
-export function apiMessage(error: unknown, fallback: string) {
-  return error instanceof ApiError ? knownErrors[error.code] ?? fallback : fallback;
+export function apiMessage(error: unknown, fallback: Message) {
+  return error instanceof ApiError ? knownErrors.get(error.code) ?? fallback : fallback;
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {

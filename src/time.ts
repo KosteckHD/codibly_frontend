@@ -1,19 +1,47 @@
 import { Temporal } from '@js-temporal/polyfill';
 import type { Interval } from './api';
+import type { Language } from './messages';
 
 export const UK_ZONE = 'Europe/London';
-const dayName = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'UTC' });
-const shortDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-const longDate = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: UK_ZONE });
-export const formatPercentage = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
+export const locales = { en: 'en-GB', pl: 'pl-PL' } as const;
+
+function dateFormats(locale: string) {
+  const day = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
+  const short = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const long = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const clock = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: UK_ZONE });
+  const percentage = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 });
+  const duration = new Intl.NumberFormat(locale, { style: 'unit', unit: 'hour', unitDisplay: 'long' });
+  const time = (instant: string) => clock.format(new Date(instant));
+  const fullDate = (date: string) => long.format(new Date(date));
+  const withOffset = (instant: string, offset: string) => time(instant) + ' (UTC' + offset + ')';
+
+  return {
+    weekday: (date: string) => day.format(new Date(date)),
+    date: (date: string) => short.format(new Date(date)),
+    fullDate,
+    time,
+    percentage: (share: number) => percentage.format(share / 100),
+    duration: duration.format,
+    interval(interval: Interval, showOffsets = false) {
+      const start = localParts(interval.startsAt);
+      const end = localParts(interval.endsAt);
+      const offsets = showOffsets || start.offset !== end.offset;
+      const startTime = offsets ? withOffset(interval.startsAt, start.offset) : time(interval.startsAt);
+      const endTime = offsets ? withOffset(interval.endsAt, end.offset) : time(interval.endsAt);
+      return fullDate(start.date) + ', ' + startTime + ' – ' +
+        (start.date === end.date ? '' : fullDate(end.date) + ', ') + endTime;
+    },
+  };
+}
+
+export const formats: Record<Language, ReturnType<typeof dateFormats>> = {
+  en: dateFormats(locales.en),
+  pl: dateFormats(locales.pl),
+};
 
 export const ukToday = () => Temporal.Now.plainDateISO(UK_ZONE).toString();
 export const addDays = (date: string, days: number) => Temporal.PlainDate.from(date).add({ days }).toString();
-export const weekday = (date: string) => dayName.format(new Date(date));
-export const dateLabel = (date: string) => shortDate.format(new Date(date));
-export const fullDateLabel = (date: string) => longDate.format(new Date(date));
-export const timeLabel = (instant: string) => clock.format(new Date(instant));
 
 function ukInstant(instant: string) {
   return Temporal.Instant.from(instant).toZonedDateTimeISO(UK_ZONE);
@@ -26,18 +54,6 @@ export function localParts(instant: string) {
     time: zoned.toPlainTime().toString({ smallestUnit: 'minute' }),
     offset: zoned.offset,
   };
-}
-
-export function intervalLabel(interval: Interval) {
-  const start = ukInstant(interval.startsAt);
-  const end = ukInstant(interval.endsAt);
-  const startDate = start.toPlainDate().toString();
-  const endDate = end.toPlainDate().toString();
-  const spansOffset = start.offset !== end.offset;
-  const startTime = timeLabel(interval.startsAt) + (spansOffset ? ' (UTC' + start.offset + ')' : '');
-  const endTime = timeLabel(interval.endsAt) + (spansOffset ? ' (UTC' + end.offset + ')' : '');
-  return fullDateLabel(startDate) + ', ' + startTime + ' – ' +
-    (startDate === endDate ? '' : fullDateLabel(endDate) + ', ') + endTime;
 }
 
 export function localTimeOptions(date: string, time: string) {

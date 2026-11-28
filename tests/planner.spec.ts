@@ -1,11 +1,13 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 const charger = { id: 'charger-a', name: 'Southbank 01', location: 'London' };
 const snapshot = { timeZone: 'Europe/London', fetchedAt: '2026-11-27T09:00:00Z', freshness: 'fresh' };
 const days = [
   { date: '2026-11-27', expectedSlots: 48, availableSlots: 48, cleanShare: 60, mix: [{ fuel: 'wind', share: 60 }, { fuel: 'gas', share: 40 }] },
-  { date: '2026-11-28', expectedSlots: 48, availableSlots: 48, cleanShare: 80, mix: [{ fuel: 'wind', share: 70 }, { fuel: 'solar', share: 10 }, { fuel: 'gas', share: 20 }] },
+  { date: '2026-11-28', expectedSlots: 48, availableSlots: 47, cleanShare: 80, mix: [{ fuel: 'wind', share: 70 }, { fuel: 'solar', share: 10 }, { fuel: 'gas', share: 20 }],
+    cleanTimeline: { startsAt: '2026-11-28T00:00:00Z', shares: [0, null, 80.5, ...Array<number>(45).fill(84)] } },
   { date: '2026-11-29', expectedSlots: 48, availableSlots: 0, cleanShare: null, mix: [] },
 ];
 const window = { startsAt: '2026-11-28T23:00:00Z', endsAt: '2026-11-29T02:00:00Z', cleanShare: 82.5 };
@@ -106,6 +108,9 @@ test('shows a conflict, saves a booking, updates the calendar and cancels', asyn
   await page.getByRole('button', { name: 'Use this time' }).click();
   await page.getByRole('button', { name: 'Confirm booking' }).click();
   await expect(page.getByRole('alert')).toContainText('already booked');
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('pl');
+  await expect(page.getByRole('alert')).toContainText('Ta ładowarka jest już zarezerwowana');
+  await page.getByRole('combobox', { name: 'Język' }).selectOption('en');
   await page.getByRole('button', { name: 'Confirm booking' }).click();
   await expect(page.locator('form').getByRole('status')).toContainText('Booking confirmed for');
   await expect(page.getByRole('button', { name: /Sat,? 28 Nov, has bookings/ })).toBeVisible();
@@ -125,4 +130,83 @@ test('requires a choice for repeated UK times and rejects a spring-forward gap',
   await page.getByLabel('Date', { exact: true }).fill('2027-03-28');
   await page.getByRole('button', { name: 'Confirm booking' }).click();
   await expect(page.getByRole('alert')).toContainText('This time does not occur');
+});
+
+test('language and theme persist, and both layouts fit mobile through desktop', async ({ page }) => {
+  await mockReads(page);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  const root = page.locator('html');
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'Dark theme' }).click();
+  await expect(root).toHaveAttribute('data-theme', 'light');
+
+  for (const language of ['en', 'pl'] as const) {
+    const label = language === 'en' ? 'Language' : 'Język';
+    if (language === 'pl') await page.getByRole('combobox', { name: 'Language' }).selectOption('pl');
+    await expect(page.getByRole('combobox', { name: label })).toHaveValue(language);
+    for (const theme of ['light', 'dark']) {
+      if (await root.getAttribute('data-theme') !== theme) {
+        await page.getByRole('button', { name: language === 'en' ? 'Dark theme' : 'Tryb ciemny' }).click();
+      }
+      await expect(root).toHaveAttribute('data-theme', theme);
+      for (const width of [320, 390, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      }
+    }
+  }
+
+  await expect(page.getByRole('heading', { name: 'Miks energetyczny' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Kalendarz ładowarki' })).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.getByRole('link', { name: 'Najlepszy termin' }).click();
+  await expect(page).toHaveURL(/#best-time$/);
+  await page.reload();
+  await expect(root).toHaveAttribute('lang', 'pl-PL');
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('heading', { name: 'Zaplanuj czystsze ładowanie.' })).toBeVisible();
+});
+
+test('half-hour chart exposes zero, missing data and the next reading to a keyboard user', async ({ page }) => {
+  await mockReads(page);
+  await page.goto('/');
+  const slider = page.getByRole('slider', { name: 'Half-hour interval' });
+  await expect(slider).toHaveAttribute('aria-valuetext', /00:00 – 00:30 · 0%$/);
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveAttribute('aria-valuetext', /00:30 – 01:00 · No data$/);
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveAttribute('aria-valuetext', /01:00 – 01:30 · 80\.5%$/);
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('pl');
+  await expect(page.getByRole('slider', { name: 'Półgodzinny przedział' })).toHaveAttribute('aria-valuetext', /80,5\s?%$/);
+});
+
+test('calendar export preserves UK clock changes and escapes and folds UTF-8 text', async ({ page }) => {
+  await mockReads(page);
+  const unicodeName = 'Ładowarka ' + 'Ż'.repeat(40);
+  await page.route('**/api/chargers', (route) => route.fulfill({
+    json: { chargers: [{ ...charger, name: unicodeName, location: 'A, B; C\\D\nE' }] },
+  }));
+  await page.route('**/api/reservations', (route) => route.fulfill({
+    json: { reservations: [
+      { id: 'export-1', chargerId: charger.id, startsAt: '2027-10-31T01:30:00+01:00',
+        endsAt: '2027-10-31T01:30:00+00:00', durationHours: 1, canceledAt: null },
+      { id: 'cancelled-1', chargerId: charger.id, ...window, durationHours: 3, canceledAt: '2026-11-27T09:00:00Z' },
+    ] },
+  }));
+  await page.goto('/');
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('pl');
+  const exports = page.getByRole('button', { name: /Dodaj rezerwację ładowarki/ });
+  await expect(exports).toHaveCount(1);
+  const downloaded = page.waitForEvent('download');
+  await exports.click();
+  const file = await downloaded;
+  expect(file.suggestedFilename()).toBe('green-current-export-1.ics');
+  const path = await file.path();
+  const contents = await readFile(path, 'utf8');
+  const logicalLines = contents.replace(/\r\n /g, '');
+  expect(logicalLines).toContain('DTSTART:20271031T003000Z\r\nDTEND:20271031T013000Z\r\n');
+  expect(logicalLines).toContain('SUMMARY:Ładowanie samochodu · ' + unicodeName + '\r\n');
+  expect(logicalLines).toContain('LOCATION:A\\, B\\; C\\\\D\\nE\r\n');
+  expect(contents.split('\r\n').every((line) => Buffer.byteLength(line, 'utf8') <= 75)).toBe(true);
 });
