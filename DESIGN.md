@@ -30,9 +30,9 @@ colors:
 typography:
   display:
     fontFamily: "Instrument Sans Variable, sans-serif"
-    fontSize: "3.5rem"
-    fontWeight: 690
-    lineHeight: 1.02
+    fontSize: "3.2rem"
+    fontWeight: 670
+    lineHeight: 1.04
     letterSpacing: "-.035em"
   headline:
     fontFamily: "Instrument Sans Variable, sans-serif"
@@ -42,9 +42,9 @@ typography:
     letterSpacing: "-.035em"
   result-time:
     fontFamily: "Instrument Sans Variable, sans-serif"
-    fontSize: "2.45rem"
+    fontSize: "3.05rem"
     fontWeight: 660
-    lineHeight: 1.16
+    lineHeight: 1.12
     letterSpacing: "-.04em"
   body:
     fontFamily: "Instrument Sans Variable, sans-serif"
@@ -55,14 +55,14 @@ typography:
     fontSize: ".9rem"
     fontWeight: 650
 rounded:
-  bar: "3px"
+  bar: "2px"
   field: "7px"
   button: "8px"
-  row: "9px"
-  panel: "15px"
+  calendar: "4px"
+  panel: "12px"
 spacing:
-  panel-inset: "1.65rem"
-  forecast-gap: "1.35rem"
+  panel-inset: "1.3rem 1.45rem"
+  forecast-gap: "1.8rem 2rem"
   booking-gap: "2rem"
   field-gap: ".85rem"
   control-height: "44px"
@@ -104,8 +104,7 @@ components:
     textColor: "{colors.ink}"
   time-zone-label:
     textColor: "{colors.muted}"
-    rounded: "{rounded.field}"
-    padding: ".5rem .72rem"
+    padding: ".2rem 0"
   recommendation-panel:
     backgroundColor: "{colors.pine}"
     textColor: "{colors.on-pine}"
@@ -114,12 +113,11 @@ components:
   mix-day-selected:
     backgroundColor: "{colors.selected-day}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.row}"
-    padding: ".76rem .7rem"
+    padding: ".64rem .6rem"
   calendar-day-selected:
     backgroundColor: "{colors.selected-date}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.field}"
+    rounded: "{rounded.calendar}"
     padding: ".5rem 0"
 ---
 
@@ -149,13 +147,13 @@ The dark theme uses a deep green canvas (`#101a15`) with lighter green panels (`
 
 ## Typography
 
-Use the bundled variable Instrument Sans face with a sans-serif fallback. The page heading uses close tracking and steps from 3.5rem to 2.65rem at the single-column breakpoint. Section headings share that tracking. Labels use sentence case. Use tabular figures for the recommended time and clean-energy and fuel percentages.
+Use the bundled variable Instrument Sans face with a sans-serif fallback. The page heading steps from 3.2rem to 2.45rem at the single-column breakpoint. Labels use sentence case. Use tabular figures for the recommended time and clean-energy and fuel percentages.
 
 ## Layout
 
-Centre content within 1180px, with 2.5rem page gutters at full width. The forecast grid gives the mix panel 1.92 shares of the available column space for every share given to the recommendation. The full-width booking panel puts the calendar beside the form, with bookings below both.
+Centre content within 1180px, with at least 2.5rem gutters at full width. Put the daily comparison next to the recommended window. Place the selected day's chart and fuel breakdown together on the next row. The booking section puts the calendar beside the form, with bookings below both.
 
-At 950px and below, reduce gutters to 1.5rem and narrow the gap between panels. At 780px and below, switch both grids to one column with 1rem page gutters and move the calendar divider above it. At 680px, move section links below the brand and preferences. At 420px, compact the header and panels and use two columns for the fuel breakdown. Keep all six duration choices and all seven calendar dates visible in their rows.
+At 950px and below, reduce gutters to 1.5rem and narrow the gaps. At 780px, stack the comparison, recommended window and selected-day breakdown in that order. Use 1rem page gutters and put the calendar below the booking form. At 680px, move section links below the brand and preferences. At 420px, tighten the header and forecast table. Keep all six duration choices and all seven calendar dates visible in their rows.
 
 ## Elevation & Depth
 
@@ -163,14 +161,14 @@ Flat surfaces use background tone and one-pixel rules to show grouping. The reco
 
 ## Shapes
 
-Use 15px corners for main panels, 8px for action buttons and icon tiles, and 7px for fields and calendar dates. Forecast rows use 9px corners. The generation bars use 3px corners, and occupancy indicators use a small circle.
+Use 12px corners for the pine recommendation, 8px for action buttons and 7px for fields. Calendar dates use 4px corners and generation bars use 2px corners. Forecast rows use straight rules and a tinted selection.
 
 ## Components
 
 - **Actions.** Use lime for “Use this time”, green for “Confirm booking”, and outlined buttons for retry, cancellation and calendar paging. Buttons and booking fields have a 44px baseline height. Show a 2px focus outline with a 3px offset, green on paper and lime on pine. Button color and border transitions take 150ms and are disabled with reduced motion.
-- **Forecast day row.** Keep the date, proportional bar, available and expected intervals, and clean share aligned. Give the selected row a tinted fill and describe the cleanest available day with the leaf icon and “Cleanest” label. Show the selected day's fuel names and percentages beneath the comparison.
+- **Forecast day row.** Keep dates, proportional bars, coverage and clean share aligned to their column headings. Give the selected row a tinted fill and use the “Cleanest” label on the day with the highest available average.
 - **Half-hour chart.** Use a 0–100% scale and mark missing intervals with dashes. A labelled native range control selects an interval and exposes its time and value as text. Display UTC offsets on clock-change days.
-- **Recommendation.** Present the one- to six-hour choices as a labelled radio group. Put the local date, 24-hour interval and average clean share together above the forecast action. Add the end date when the window crosses midnight and show the offsets when they differ.
+- **Recommendation.** Lead with the local date, 24-hour interval and average clean share. Place the one- to six-hour radio group below this result, followed by the action. Add the end date when the window crosses midnight and show the offsets when they differ.
 - **Booking form and calendar.** Keep visible labels above fields, pair date and start time, and display UK local time alongside the native controls. Show the charger’s rolling seven-day range with weekday and date labels. The selected day has a pressed state, and the detail area lists its booked intervals or explains that it has none.
 - **Navigation and feedback.** Keep the brand, section links and preferences in the header. Put loading, empty and error text in the affected area so the user can connect the message with the forecast, calendar or booking action.
 

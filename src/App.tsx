@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { ArrowUpRight, Clock3, Moon, Sun, Zap } from 'lucide-react';
 import { Bookings } from './bookings/Bookings';
-import { ChargingRecommendation } from './forecast/ChargingRecommendation';
 import type { Recommendation } from './forecast/ChargingRecommendation';
-import { EnergyMix } from './forecast/EnergyMix';
+import { Forecast } from './forecast/Forecast';
 import { useLocale, usePreferences } from './preferences';
 
 function Header() {
@@ -13,11 +12,11 @@ function Header() {
   return (
     <header className="site-header">
       <div className="site-width header-content">
-        <a className="brand" href="#main"><span><Zap size={17} strokeWidth={2.5} aria-hidden="true" /></span>Green Current</a>
+        <a className="brand" href="#main"><Zap size={20} strokeWidth={2.2} aria-hidden="true" />Green Current</a>
         <nav aria-label={t('navigation')}>
           <a href="#forecast">{t('forecast')}</a>
           <a href="#best-time">{t('bestTimeNav')}</a>
-          <a href="#booking-heading">{t('bookingNav')} <ArrowUpRight size={14} aria-hidden="true" /></a>
+          <a href="#booking-heading">{t('bookingNav')}</a>
         </nav>
         <div className="preferences">
           <select aria-label={t('language')} value={language} onChange={(event) => {
@@ -51,20 +50,13 @@ export function App() {
       <Header />
       <main className="site-width" id="main">
         <div className="title-row">
-          <div>
-            <h1>{t('pageTitle')}</h1>
-            <p>{t('pageIntro')}</p>
-          </div>
+          <h1>{t('pageTitle')}</h1>
           <span className="time-zone"><Clock3 size={16} aria-hidden="true" /> {t('ukTime')}</span>
         </div>
-        <div className="forecast-grid">
-          <EnergyMix />
-          <ChargingRecommendation onChoose={useRecommendation} />
-        </div>
+        <Forecast onChoose={useRecommendation} />
         <Bookings selection={selection} />
       </main>
       <footer className="site-width site-footer">
-        <span>Green Current</span>
         <a href="https://carbon-intensity.github.io/api-definitions/?shell#get-generation-from-to">
           {t('source')} <ArrowUpRight size={14} aria-hidden="true" />
         </a>

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { CalendarDays, CalendarPlus, Check, MapPin } from 'lucide-react';
+import { CalendarPlus, Check } from 'lucide-react';
 import { apiMessage, cancelReservation, createReservation, loadChargers, loadReservations } from '../api';
 import type { Charger, Reservation } from '../api';
 import { Loading, Problem } from '../Feedback';
@@ -102,12 +102,9 @@ export function Bookings({ selection }: { selection?: SelectedRecommendation }) 
 
   return (
     <section className="booking-section" aria-labelledby="booking-heading">
-      <div className="section-heading booking-heading">
-        <span className="section-icon"><MapPin size={21} aria-hidden="true" /></span>
-        <div>
-          <h2 id="booking-heading" tabIndex={-1}>{t('bookHeading')}</h2>
-          <p>{t('bookingIntro')}</p>
-        </div>
+      <div className="section-heading">
+        <h2 id="booking-heading" tabIndex={-1}>{t('bookHeading')}</h2>
+        <p>{t('bookingIntro')}</p>
       </div>
       {chargers.result.status === 'loading' ? <Loading label={t('loadingChargers')} /> : null}
       {chargers.result.status === 'error' ? <Problem message={t(apiMessage(chargers.result.error, 'chargersFailed'))} retry={chargers.reload} /> : null}
@@ -119,7 +116,7 @@ export function Bookings({ selection }: { selection?: SelectedRecommendation }) 
         </div>
       ) : <p>{t('noChargers')}</p> : null}
       <div className="my-bookings" id="my-bookings">
-        <h3><CalendarDays size={20} aria-hidden="true" /> {t('myBookings')}</h3>
+        <h3>{t('myBookings')}</h3>
         <div role="status">{cancelled ? <p className="success"><Check size={17} aria-hidden="true" />{t('cancellationConfirmed')}</p> : null}</div>
         {cancelError ? <Problem message={t(cancelError)} /> : null}
         {reservations.result.status === 'loading' ? <Loading label={t('loadingBookings')} /> : null}

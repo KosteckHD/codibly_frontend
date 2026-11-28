@@ -160,6 +160,10 @@ test('language and theme persist, and both layouts fit mobile through desktop', 
   await expect(page.getByRole('heading', { name: 'Miks energetyczny' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Kalendarz ładowarki' })).toBeVisible();
   await page.setViewportSize({ width: 320, height: 900 });
+  await expect(page.getByRole('slider')).toBeVisible();
+  const recommendation = await page.getByRole('region', { name: 'Najlepsza pora na ładowanie' }).boundingBox();
+  const detail = await page.getByRole('region', { name: /Szczegóły prognozy/ }).boundingBox();
+  expect(recommendation!.y + recommendation!.height).toBeLessThan(detail!.y);
   await page.getByRole('link', { name: 'Najlepszy termin' }).click();
   await expect(page).toHaveURL(/#best-time$/);
   await page.reload();
