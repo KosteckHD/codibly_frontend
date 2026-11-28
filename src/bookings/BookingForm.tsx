@@ -2,24 +2,25 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { apiMessage } from '../api';
-import type { Charger, Reservation } from '../api';
+import type { BookingInput, Charger, Reservation } from '../api';
 import { Problem } from '../Feedback';
 import type { Recommendation } from '../forecast/ChargingRecommendation';
 import type { Message } from '../messages';
 import { useLocale } from '../preferences';
-import { localParts, localTimeOptions, ukToday } from '../time';
+import { addHours, localParts, localTimeOptions, overlaps, ukToday } from '../time';
+import type { CalendarOccupancy } from './Calendar';
 
-type Booking = { chargerId: string; startsAt: string; durationHours: number };
-
-export function BookingForm({ chargers, chargerId, onChargerChange, recommendation, onBook }: {
+export function BookingForm({ chargers, chargerId, onChargerChange, date, onDateChange, recommendation, onBook, occupancy }: {
   chargers: Charger[];
   chargerId: string;
   onChargerChange: (id: string) => void;
+  date: string;
+  onDateChange: (date: string) => void;
   recommendation?: Recommendation;
-  onBook: (booking: Booking) => Promise<Reservation>;
+  onBook: (booking: BookingInput) => Promise<Reservation>;
+  occupancy: CalendarOccupancy;
 }) {
   const { t, format } = useLocale();
-  const [date, setDate] = useState(() => recommendation ? localParts(recommendation.startsAt).date : ukToday());
   const [time, setTime] = useState(() => recommendation ? localParts(recommendation.startsAt).time : '');
   const [repeat, chooseRepeat] = useState(recommendation?.startsAt ?? '');
   const [duration, setDuration] = useState(recommendation?.durationHours ?? 2);
@@ -32,7 +33,17 @@ export function BookingForm({ chargers, chargerId, onChargerChange, recommendati
   );
   const matchesRecommendation = recommendation && selected &&
     Date.parse(selected.instant) === Date.parse(recommendation.startsAt) && duration === recommendation.durationHours;
-  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date);
+  const interval = selected ? { startsAt: selected.instant, endsAt: addHours(selected.instant, duration) } : null;
+  const chargerName = chargers.find(({ id }) => id === chargerId)?.name ?? t('charger');
+  let availability: Message = 'availabilityUnchecked';
+  if (interval && occupancy.result.status === 'ready') {
+    if (occupancy.result.data.intervals.some((busy) => overlaps(interval, busy))) {
+      availability = 'availabilityConflict';
+    } else if (Date.parse(interval.startsAt) >= Date.parse(occupancy.from) &&
+      Date.parse(interval.endsAt) <= Date.parse(occupancy.to)) {
+      availability = 'availabilityClear';
+    }
+  }
 
   function clearFeedback() {
     setError(undefined);
@@ -64,7 +75,6 @@ export function BookingForm({ chargers, chargerId, onChargerChange, recommendati
 
   return (
     <form onSubmit={(event) => { void submit(event); }} className="booking-form">
-      {matchesRecommendation ? <p className="picked-time">{t('chosenTime', { interval: format.interval(recommendation) })}</p> : null}
       <fieldset disabled={pending}>
         <label>{t('charger')}
           <select required value={chargerId} onChange={(event) => { onChargerChange(event.target.value); clearFeedback(); }}>
@@ -74,7 +84,7 @@ export function BookingForm({ chargers, chargerId, onChargerChange, recommendati
         <div className="date-time-fields">
           <label>{t('date')}
             <input type="date" required min={ukToday()} max="9999-12-31" value={date} onChange={(event) => {
-              setDate(event.target.value); chooseRepeat(''); clearFeedback();
+              onDateChange(event.target.value); chooseRepeat(''); clearFeedback();
             }} />
           </label>
           <label>{t('startTime')}
@@ -83,11 +93,6 @@ export function BookingForm({ chargers, chargerId, onChargerChange, recommendati
             }} />
           </label>
         </div>
-        {validDate ? (
-          <p className="booking-local-time">
-            {selected ? t('selectedLocalTime', { date: format.fullDate(date), time: format.time(selected.instant) }) : format.fullDate(date)}
-          </p>
-        ) : null}
         {options.length === 2 ? (
           <label>{t('repeatedTime')}
             <select required value={selected?.instant ?? ''} onChange={(event) => { chooseRepeat(event.target.value); clearFeedback(); }}>
@@ -101,6 +106,17 @@ export function BookingForm({ chargers, chargerId, onChargerChange, recommendati
             {[1, 2, 3, 4, 5, 6].map((hours) => <option key={hours} value={hours}>{format.duration(hours)}</option>)}
           </select>
         </label>
+        {interval ? (
+          <div className="booking-summary">
+            <p className="booking-summary-title"><strong>{chargerName}</strong>
+              {matchesRecommendation ? <span>{t('chosenTime')}</span> : null}
+            </p>
+            <p>{t('bookingInterval', { interval: format.interval(interval, { showOffsets: options.length === 2 }) })}</p>
+            {!confirmation ? (
+              <p className="booking-availability" data-conflict={availability === 'availabilityConflict'} aria-live="polite">{t(availability)}</p>
+            ) : null}
+          </div>
+        ) : null}
         {error ? <Problem message={t(error)} /> : null}
         <button type="submit" className="button primary">
           {t(pending ? 'confirming' : 'confirm')} <ArrowRight size={17} aria-hidden="true" />

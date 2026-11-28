@@ -32,9 +32,42 @@ test('shows missing coverage and copies a cross-midnight forecast to the booking
   await page.getByRole('button', { name: 'Use this time' }).click();
   await expect(page.getByLabel('Date', { exact: true })).toHaveValue('2026-11-28');
   await expect(page.getByLabel('Start time')).toHaveValue('23:00');
-  await expect(page.getByText(/Sat,? 28 Nov at 23:00 UK time/)).toBeVisible();
+  await expect(page.getByText(/Sat,? 28 Nov, 23:00 – Sun,? 29 Nov, 02:00 UK time/)).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Duration', exact: true })).toHaveValue('3');
   await expect(page.getByRole('heading', { name: 'Book a charger' })).toBeFocused();
+});
+
+test('marks the portion of a cross-midnight recommendation on each day', async ({ page }) => {
+  await mockReads(page);
+  const nextDay = { ...days[1], date: '2026-11-29',
+    cleanTimeline: { startsAt: '2026-11-29T00:00:00Z', shares: Array<number>(48).fill(80) } };
+  await page.route('**/api/energy-mix', (route) =>
+    route.fulfill({ json: { ...snapshot, days: [...days.slice(0, 2), nextDay] } }),
+  );
+  await page.goto('/');
+  const band = page.locator('.trend-window');
+  await expect(page.getByText(/Recommended window · Sat/)).toBeVisible();
+  expect(await band.evaluate((element) => Number.parseFloat(element.style.width))).toBeCloseTo(100 / 24);
+  await page.getByRole('button', { name: /day after/i }).click();
+  expect(await band.evaluate((element) => Number.parseFloat(element.style.width))).toBeCloseTo(200 / 24);
+  await page.getByRole('button', { name: /^today/i }).click();
+  await expect(band).toHaveCount(0);
+});
+
+test('a malformed forecast shows a retry and leaves the booking form usable', async ({ page }) => {
+  await mockReads(page);
+  let malformed = true;
+  await page.route('**/api/energy-mix', (route) =>
+    route.fulfill({ json: malformed ? {} : { ...snapshot, days } }),
+  );
+
+  await page.goto('/');
+  await expect(page.getByRole('alert')).toHaveText('Could not load the electricity mix.');
+  await expect(page.getByRole('button', { name: 'Confirm booking' })).toBeEnabled();
+
+  malformed = false;
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('button', { name: /tomorrow.*cleanest/i })).toBeVisible();
 });
 
 test('keeps the newest recommendation when an earlier request is slower', async ({ page }) => {
@@ -114,9 +147,71 @@ test('shows a conflict, saves a booking, updates the calendar and cancels', asyn
   await page.getByRole('button', { name: 'Confirm booking' }).click();
   await expect(page.locator('form').getByRole('status')).toContainText('Booking confirmed for');
   await expect(page.getByRole('button', { name: /Sat,? 28 Nov, has bookings/ })).toBeVisible();
+  await expect(page.getByText(/This time overlaps an existing booking/)).toHaveCount(0);
   await page.getByRole('button', { name: /Cancel booking at Southbank/ }).click();
   await expect(page.getByText('Booking cancelled.')).toBeVisible();
   await expect(page.getByText('No bookings for this date.')).toBeVisible();
+});
+
+test('the calendar follows a manually entered date and can still be browsed separately', async ({ page }) => {
+  await mockReads(page);
+  const interval = { startsAt: '2026-12-13T14:00:00Z', endsAt: '2026-12-13T16:00:00Z' };
+  await page.route('**/api/chargers/*/occupancy?*', (route) => {
+    const from = new URL(route.request().url()).searchParams.get('from');
+    return route.fulfill({ json: { intervals: from === '2026-12-13T00:00:00Z' ? [interval] : [] } });
+  });
+
+  await page.goto('/');
+  const date = page.getByLabel('Date', { exact: true });
+  const calendar = page.getByRole('region', { name: 'Charger calendar' });
+  await date.fill('2026-12-13');
+  await expect(calendar.getByRole('button', { name: /Sun,? 13 Dec, has bookings/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(calendar.getByRole('listitem')).toHaveText(/14:00 – 16:00/);
+
+  await date.fill('2026-12-14');
+  await expect(calendar.getByRole('button', { name: /Mon,? 14 Dec/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(calendar.getByRole('button', { name: /Sun,? 13 Dec, has bookings/ })).toBeVisible();
+  await calendar.getByRole('button', { name: 'Next seven days' }).click();
+  await expect(calendar.getByRole('button', { name: /Sun,? 20 Dec/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(date).toHaveValue('2026-12-14');
+});
+
+test('booking summary checks overlaps after midnight and reports when the loaded week cannot confirm availability', async ({ page }) => {
+  await mockReads(page);
+  const interval = { startsAt: '2026-12-04T00:30:00Z', endsAt: '2026-12-04T01:30:00Z' };
+  await page.route('**/api/chargers/*/occupancy?*', (route) => {
+    const range = new URL(route.request().url()).searchParams;
+    const hasInterval = Date.parse(range.get('from')!) < Date.parse(interval.endsAt) &&
+      Date.parse(range.get('to')!) > Date.parse(interval.startsAt);
+    return route.fulfill({ json: { intervals: hasInterval ? [interval] : [] } });
+  });
+  await page.goto('/');
+  await page.getByLabel('Date', { exact: true }).fill('2026-12-03');
+  const time = page.getByLabel('Start time');
+  await time.fill('23:00');
+  await expect(page.getByText(/This time overlaps an existing booking/)).toBeVisible();
+  await time.fill('22:30');
+  await expect(page.getByText('No conflicts in the latest calendar.')).toBeVisible();
+  await page.getByRole('button', { name: 'Next seven days' }).click();
+  await expect(page.getByText('Availability will be checked when you book.')).toBeVisible();
+});
+
+test('completed and cancelled bookings are found in history without booking actions', async ({ page }) => {
+  await mockReads(page);
+  const booking = { chargerId: charger.id, durationHours: 1, canceledAt: null };
+  await page.route('**/api/reservations', (route) => route.fulfill({ json: { reservations: [
+    { ...booking, id: 'past', startsAt: '2026-11-26T08:00:00Z', endsAt: '2026-11-26T09:00:00Z' },
+    { ...booking, id: 'upcoming', startsAt: '2026-11-28T08:00:00Z', endsAt: '2026-11-28T09:00:00Z' },
+    { ...booking, id: 'cancelled', startsAt: '2026-11-29T08:00:00Z', endsAt: '2026-11-29T09:00:00Z', canceledAt: snapshot.fetchedAt },
+  ] } }));
+  await page.goto('/');
+  await expect(page.getByText('Upcoming', { exact: true })).toBeVisible();
+  await page.getByText('Booking history (2)', { exact: true }).click();
+  const history = page.locator('.booking-history');
+  await expect(history.getByText('Completed', { exact: true })).toBeVisible();
+  await expect(history.getByText('Cancelled', { exact: true })).toBeVisible();
+  await expect(history.getByRole('button')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Cancel booking at/ })).toHaveCount(1);
 });
 
 test('requires a choice for repeated UK times and rejects a spring-forward gap', async ({ page }) => {

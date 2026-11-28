@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import type { CleanTimeline } from '../api';
+import type { CleanTimeline, Interval } from '../api';
 import { useLocale } from '../preferences';
 
 const HALF_HOUR_MS = 30 * 60_000;
@@ -8,7 +8,16 @@ function intervalStart(startsAt: string, index: number) {
   return new Date(Date.parse(startsAt) + index * HALF_HOUR_MS).toISOString();
 }
 
-export function CleanTrend({ timeline }: { timeline: CleanTimeline }) {
+function recommendedBand(timeline: CleanTimeline, recommendation: Interval | null) {
+  if (!recommendation) return null;
+  const start = Date.parse(timeline.startsAt);
+  const span = timeline.shares.length * HALF_HOUR_MS;
+  const from = Math.max(0, Date.parse(recommendation.startsAt) - start);
+  const to = Math.min(span, Date.parse(recommendation.endsAt) - start);
+  return from < to ? { left: from / span * 100 + '%', width: (to - from) / span * 100 + '%' } : null;
+}
+
+export function CleanTrend({ timeline, recommendation }: { timeline: CleanTimeline; recommendation: Interval | null }) {
   const heading = useId();
   const sliderId = useId();
   const { t, format } = useLocale();
@@ -30,12 +39,13 @@ export function CleanTrend({ timeline }: { timeline: CleanTimeline }) {
     period: format.interval({
       startsAt: intervalStart(timeline.startsAt, index),
       endsAt: intervalStart(timeline.startsAt, index + 1),
-    }, timeline.shares.length !== 48),
+    }, { showOffsets: timeline.shares.length !== 48 }),
     share: share === null || share === undefined ? t('noData') : format.percentage(share),
   });
   const ticks = [0, 0.25, 0.5, 0.75].map((position) =>
     format.time(intervalStart(timeline.startsAt, Math.round(position * timeline.shares.length))),
   );
+  const band = recommendedBand(timeline, recommendation);
 
   return (
     <section className="clean-trend" aria-labelledby={heading}>
@@ -44,6 +54,7 @@ export function CleanTrend({ timeline }: { timeline: CleanTimeline }) {
         <div className="trend-axis"><span>100%</span><span>50%</span><span>0%</span></div>
         <div className="trend-plot">
           <div className="trend-grid"><span /><span /><span /></div>
+          {band ? <span className="trend-window" style={band} /> : null}
           <div className="trend-bars">
             {timeline.shares.map((value, slot) => (
               <span key={slot} data-selected={slot === index} data-missing={value === null}
@@ -53,6 +64,9 @@ export function CleanTrend({ timeline }: { timeline: CleanTimeline }) {
         </div>
         <div className="trend-ticks">{ticks.map((tick, i) => <span key={i}>{tick}</span>)}<span>24:00</span></div>
       </div>
+      {band && recommendation ? (
+        <p className="trend-window-caption">{t('trendRecommendation', { interval: format.interval(recommendation) })}</p>
+      ) : null}
       {timeline.shares.includes(null) ? <p className="trend-key">{t('trendGaps')}</p> : null}
       <label className="trend-label" htmlFor={sliderId}>{t('trendPeriod')}</label>
       <input id={sliderId} type="range" min={0} max={timeline.shares.length - 1} value={index}

@@ -1,18 +1,50 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CalendarPlus, Check } from 'lucide-react';
 import { apiMessage, cancelReservation, createReservation, loadChargers, loadReservations } from '../api';
-import type { Charger, Reservation } from '../api';
+import type { BookingInput, Charger, Reservation } from '../api';
 import { Loading, Problem } from '../Feedback';
 import type { Recommendation } from '../forecast/ChargingRecommendation';
 import type { Message } from '../messages';
 import { useLocale } from '../preferences';
-import { localParts, ukToday } from '../time';
+import { addDays, isDateInputValue, localParts, ukToday } from '../time';
 import { useResource } from '../useResource';
 import { BookingForm } from './BookingForm';
-import { Calendar } from './Calendar';
+import { Calendar, CALENDAR_DAYS, useCalendarOccupancy } from './Calendar';
+import type { CalendarView } from './Calendar';
 import { downloadReservation } from './calendar-export';
 
 type SelectedRecommendation = { value: Recommendation; revision: number };
+
+function BookingControls({ chargers, chargerId, onChargerChange, recommendation, onBook, calendarRevision }: {
+  chargers: Charger[];
+  chargerId: string;
+  onChargerChange: (id: string) => void;
+  recommendation?: Recommendation;
+  onBook: (booking: BookingInput) => Promise<Reservation>;
+  calendarRevision: number;
+}) {
+  const [date, setDate] = useState(() => recommendation ? localParts(recommendation.startsAt).date : ukToday());
+  const [view, setView] = useState<CalendarView>(() => ({ start: date, day: date }));
+  const occupancy = useCalendarOccupancy(chargerId, view.start, calendarRevision);
+
+  function changeDate(day: string) {
+    setDate(day);
+    if (!isDateInputValue(day)) return;
+
+    setView(({ start }) => {
+      const inView = day >= start && day < addDays(start, CALENDAR_DAYS);
+      return { start: inView ? start : day, day };
+    });
+  }
+
+  return (
+    <div className="booking-grid">
+      <BookingForm chargers={chargers} chargerId={chargerId} onChargerChange={onChargerChange}
+        date={date} onDateChange={changeDate} recommendation={recommendation} onBook={onBook} occupancy={occupancy} />
+      <Calendar view={view} onViewChange={setView} occupancy={occupancy} />
+    </div>
+  );
+}
 
 function ReservationList({ chargers, reservations, onCancel }: {
   chargers: Charger[];
@@ -21,35 +53,71 @@ function ReservationList({ chargers, reservations, onCancel }: {
 }) {
   const { t, format } = useLocale();
   const byId = new Map(chargers.map((charger) => [charger.id, charger]));
-  return reservations.length ? (
-    <ul className="reservation-list">
-      {reservations.map((reservation) => {
-        const charger = byId.get(reservation.chargerId);
-        const name = charger?.name ?? t('charger');
-        const interval = format.interval(reservation);
-        return (
-          <li key={reservation.id}>
-            <div>
-              <strong>{name}</strong>
-              <p>{interval} · {format.duration(reservation.durationHours)}</p>
-            </div>
-            {reservation.canceledAt ? <span className="cancelled">{t('cancelled')}</span> : (
-              <div className="reservation-actions">
-                <button className="button secondary" type="button" aria-label={t('exportLabel', { charger: name, interval })}
-                  onClick={() => downloadReservation(reservation, t('eventTitle', { charger: name }), charger?.location ?? '')}>
-                  <CalendarPlus size={17} aria-hidden="true" /> {t('exportCalendar')}
-                </button>
-                <button className="button secondary" type="button" onClick={() => onCancel(reservation.id)}
-                  aria-label={t('cancelLabel', { charger: name, interval })}>
-                  {t('cancel')}
-                </button>
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    let nextChange = Infinity;
+    for (const reservation of reservations) {
+      if (reservation.canceledAt) continue;
+      for (const instant of [reservation.startsAt, reservation.endsAt]) {
+        const timestamp = Date.parse(instant);
+        if (timestamp > now) nextChange = Math.min(nextChange, timestamp);
+      }
+    }
+    if (!Number.isFinite(nextChange)) return;
+
+    const timer = window.setTimeout(() => setNow(Date.now()), Math.min(nextChange - Date.now(), 2_147_483_647));
+    return () => window.clearTimeout(timer);
+  }, [reservations, now]);
+
+  const active = reservations.filter(({ canceledAt, endsAt }) => !canceledAt && Date.parse(endsAt) > now);
+  const history = reservations.filter(({ canceledAt, endsAt }) => canceledAt || Date.parse(endsAt) <= now).toReversed();
+
+  function renderList(items: Reservation[], archived = false) {
+    return (
+      <ul className="reservation-list">
+        {items.map((reservation) => {
+          const charger = byId.get(reservation.chargerId);
+          const name = charger?.name ?? t('charger');
+          const interval = format.interval(reservation, { showYear: archived });
+          const status = archived
+            ? (reservation.canceledAt ? 'cancelled' : 'bookingCompleted')
+            : (Date.parse(reservation.startsAt) <= now ? 'bookingInProgress' : 'bookingUpcoming');
+          return (
+            <li key={reservation.id}>
+              <div>
+                <p className="reservation-title"><strong>{name}</strong><span>{t(status)}</span></p>
+                <p>{interval} · {format.duration(reservation.durationHours)}</p>
               </div>
-            )}
-          </li>
-        );
-      })}
-    </ul>
-  ) : <p className="empty-list">{t('emptyBookings')}</p>;
+              {!archived ? (
+                <div className="reservation-actions">
+                  <button className="button secondary" type="button" aria-label={t('exportLabel', { charger: name, interval })}
+                    onClick={() => downloadReservation(reservation, t('eventTitle', { charger: name }), charger?.location ?? '')}>
+                    <CalendarPlus size={17} aria-hidden="true" /> {t('exportCalendar')}
+                  </button>
+                  <button className="button secondary" type="button" onClick={() => onCancel(reservation.id)}
+                    aria-label={t('cancelLabel', { charger: name, interval })}>
+                    {t('cancel')}
+                  </button>
+                </div>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
+
+  return (
+    <>
+      {active.length ? renderList(active) : <p className="empty-list">{t(history.length ? 'noActiveBookings' : 'emptyBookings')}</p>}
+      {history.length ? (
+        <details className="booking-history">
+          <summary>{t('bookingHistory', { count: history.length })}</summary>
+          {renderList(history, true)}
+        </details>
+      ) : null}
+    </>
+  );
 }
 
 export function Bookings({ selection }: { selection?: SelectedRecommendation }) {
@@ -63,9 +131,8 @@ export function Bookings({ selection }: { selection?: SelectedRecommendation }) 
   const reservations = useResource(loadReservations);
   const chargerList = chargers.result.status === 'ready' ? chargers.result.data.chargers : [];
   const chargerId = chargerList.find((charger) => charger.id === selectedChargerId)?.id ?? chargerList[0]?.id;
-  const calendarDate = selection ? localParts(selection.value.startsAt).date : ukToday();
 
-  async function book(input: Parameters<typeof createReservation>[0]) {
+  async function book(input: BookingInput) {
     if (activeWrite.current) throw new Error('Another booking action is in progress');
     activeWrite.current = true;
     setCancelled(false);
@@ -109,11 +176,8 @@ export function Bookings({ selection }: { selection?: SelectedRecommendation }) 
       {chargers.result.status === 'loading' ? <Loading label={t('loadingChargers')} /> : null}
       {chargers.result.status === 'error' ? <Problem message={t(apiMessage(chargers.result.error, 'chargersFailed'))} retry={chargers.reload} /> : null}
       {chargers.result.status === 'ready' ? chargerId ? (
-        <div className="booking-grid">
-          <BookingForm key={'form-' + (selection?.revision ?? 0)} chargers={chargerList} chargerId={chargerId} onChargerChange={selectCharger}
-            recommendation={selection?.value} onBook={book} />
-          <Calendar key={'calendar-' + (selection?.revision ?? 0)} chargerId={chargerId} initialDay={calendarDate} revision={calendarRevision} />
-        </div>
+        <BookingControls key={selection?.revision ?? 0} chargers={chargerList} chargerId={chargerId} onChargerChange={selectCharger}
+          recommendation={selection?.value} onBook={book} calendarRevision={calendarRevision} />
       ) : <p>{t('noChargers')}</p> : null}
       <div className="my-bookings" id="my-bookings">
         <h3>{t('myBookings')}</h3>

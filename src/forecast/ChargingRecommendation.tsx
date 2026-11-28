@@ -10,11 +10,19 @@ import { useResource } from '../useResource';
 const durations = [1, 2, 3, 4, 5, 6];
 export type Recommendation = ChargingWindow & { durationHours: number };
 
-export function ChargingRecommendation({ onChoose }: { onChoose: (recommendation: Recommendation) => void }) {
-  const { t, format } = useLocale();
+export function useChargingRecommendation() {
   const [duration, setDuration] = useState(3);
   const load = useCallback((signal: AbortSignal) => loadWindow(duration, signal), [duration]);
   const { result, reload } = useResource(load);
+  return { duration, setDuration, result, reload };
+}
+
+export function ChargingRecommendation({ onChoose, forecast }: {
+  onChoose: (recommendation: Recommendation) => void;
+  forecast: ReturnType<typeof useChargingRecommendation>;
+}) {
+  const { t, format } = useLocale();
+  const { duration, setDuration, result, reload } = forecast;
   const window = result.status === 'ready' ? result.data.window : null;
   const start = window ? localParts(window.startsAt) : null;
   const end = window ? localParts(window.endsAt) : null;

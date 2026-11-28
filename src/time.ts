@@ -9,6 +9,7 @@ function dateFormats(locale: string) {
   const day = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
   const short = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const long = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const withYear = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const clock = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: UK_ZONE });
   const percentage = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 });
   const duration = new Intl.NumberFormat(locale, { style: 'unit', unit: 'hour', unitDisplay: 'long' });
@@ -23,14 +24,15 @@ function dateFormats(locale: string) {
     time,
     percentage: (share: number) => percentage.format(share / 100),
     duration: duration.format,
-    interval(interval: Interval, showOffsets = false) {
+    interval(interval: Interval, { showOffsets = false, showYear = false } = {}) {
       const start = localParts(interval.startsAt);
       const end = localParts(interval.endsAt);
       const offsets = showOffsets || start.offset !== end.offset;
       const startTime = offsets ? withOffset(interval.startsAt, start.offset) : time(interval.startsAt);
       const endTime = offsets ? withOffset(interval.endsAt, end.offset) : time(interval.endsAt);
-      return fullDate(start.date) + ', ' + startTime + ' – ' +
-        (start.date === end.date ? '' : fullDate(end.date) + ', ') + endTime;
+      const printDate = showYear ? (date: string) => withYear.format(new Date(date)) : fullDate;
+      return printDate(start.date) + ', ' + startTime + ' – ' +
+        (start.date === end.date ? '' : printDate(end.date) + ', ') + endTime;
     },
   };
 }
@@ -42,6 +44,7 @@ export const formats: Record<Language, ReturnType<typeof dateFormats>> = {
 
 export const ukToday = () => Temporal.Now.plainDateISO(UK_ZONE).toString();
 export const addDays = (date: string, days: number) => Temporal.PlainDate.from(date).add({ days }).toString();
+export const isDateInputValue = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date);
 
 function ukInstant(instant: string) {
   return Temporal.Instant.from(instant).toZonedDateTimeISO(UK_ZONE);
@@ -57,7 +60,7 @@ export function localParts(instant: string) {
 }
 
 export function localTimeOptions(date: string, time: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !time) return [];
+  if (!isDateInputValue(date) || !time) return [];
   const local = Temporal.PlainDateTime.from(date + 'T' + time);
   const earlier = local.toZonedDateTime(UK_ZONE, { disambiguation: 'earlier' });
   const later = local.toZonedDateTime(UK_ZONE, { disambiguation: 'later' });
@@ -72,7 +75,15 @@ export function dayStart(date: string) {
   return Temporal.PlainDate.from(date).toZonedDateTime(UK_ZONE).toInstant().toString();
 }
 
+export function addHours(instant: string, hours: number) {
+  return Temporal.Instant.from(instant).add({ hours }).toString();
+}
+
+export function overlaps(first: Interval, second: Interval) {
+  return Date.parse(first.startsAt) < Date.parse(second.endsAt) &&
+    Date.parse(first.endsAt) > Date.parse(second.startsAt);
+}
+
 export function overlapsDay(interval: Interval, date: string) {
-  return Date.parse(interval.startsAt) < Date.parse(dayStart(addDays(date, 1))) &&
-    Date.parse(interval.endsAt) > Date.parse(dayStart(date));
+  return overlaps(interval, { startsAt: dayStart(date), endsAt: dayStart(addDays(date, 1)) });
 }

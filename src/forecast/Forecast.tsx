@@ -4,9 +4,10 @@ import type { EnergyDay } from '../api';
 import { Loading, Problem } from '../Feedback';
 import type { Message } from '../messages';
 import { useLocale } from '../preferences';
+import { localParts } from '../time';
 import { useResource } from '../useResource';
 import { CleanTrend } from './CleanTrend';
-import { ChargingRecommendation } from './ChargingRecommendation';
+import { ChargingRecommendation, useChargingRecommendation } from './ChargingRecommendation';
 import type { Recommendation } from './ChargingRecommendation';
 
 const fuelOrder = ['wind', 'nuclear', 'solar', 'biomass', 'hydro', 'gas', 'imports', 'coal', 'other'] as const;
@@ -38,7 +39,8 @@ function DayRow({ day, title, selected, cleanest, select }: {
       </span>
       <span className="day-reading">
         <strong>{day.cleanShare === null ? '—' : format.percentage(day.cleanShare)}</strong>
-        {cleanest || day.cleanShare === null ? <small>{t(cleanest ? 'cleanest' : 'noData')}</small> : null}
+        {cleanest ? <small className="cleanest-reading">{t('cleanest')}</small> : null}
+        {day.cleanShare === null ? <small>{t('noData')}</small> : null}
       </span>
     </button>
   );
@@ -66,12 +68,15 @@ function DayDetails({ day }: { day: EnergyDay }) {
 export function Forecast({ onChoose }: { onChoose: (recommendation: Recommendation) => void }) {
   const { t, format } = useLocale();
   const { result, reload } = useResource(loadEnergy);
+  const charging = useChargingRecommendation();
   const [selectedDate, setSelectedDate] = useState<string>();
   const days = result.status === 'ready' ? result.data.days : [];
   const incomplete = days.some((day) => day.availableSlots < day.expectedSlots);
   const cleanest = days.reduce<EnergyDay | undefined>((leading, day) =>
     day.cleanShare !== null && day.cleanShare > (leading?.cleanShare ?? -1) ? day : leading, undefined);
-  const selected = days.find((day) => day.date === selectedDate) ?? cleanest ?? days[0];
+  const recommendation = charging.result.status === 'ready' ? charging.result.data.window : null;
+  const recommendedDate = recommendation ? localParts(recommendation.startsAt).date : undefined;
+  const selected = days.find((day) => day.date === (selectedDate ?? recommendedDate)) ?? cleanest ?? days[0];
 
   return (
     <div className="forecast-grid">
@@ -102,12 +107,12 @@ export function Forecast({ onChoose }: { onChoose: (recommendation: Recommendati
           </>
         ) : null}
       </section>
-      <ChargingRecommendation onChoose={onChoose} />
+      <ChargingRecommendation onChoose={onChoose} forecast={charging} />
       {selected ? (
         <section className="day-detail" id="day-detail" aria-labelledby="day-detail-heading">
           <h2 id="day-detail-heading">{t('breakdown', { date: format.fullDate(selected.date) })}</h2>
           <div className={selected.cleanTimeline ? 'day-detail-grid' : undefined}>
-            {selected.cleanTimeline ? <CleanTrend key={selected.date} timeline={selected.cleanTimeline} /> : null}
+            {selected.cleanTimeline ? <CleanTrend key={selected.date} timeline={selected.cleanTimeline} recommendation={recommendation} /> : null}
             <DayDetails day={selected} />
           </div>
         </section>
