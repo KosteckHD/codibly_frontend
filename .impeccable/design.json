@@ -1,0 +1,498 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T20:15:32.040Z",
+  "title": "Design System: Green Current",
+  "extensions": {
+    "colorMeta": {
+      "green": {
+        "role": "primary",
+        "displayName": "Green",
+        "tonalRamp": [
+          "oklch(15% 0.058 158.4)",
+          "oklch(27% 0.058 158.4)",
+          "oklch(39% 0.058 158.4)",
+          "oklch(51% 0.058 158.4)",
+          "oklch(63% 0.058 158.4)",
+          "oklch(75% 0.058 158.4)",
+          "oklch(87% 0.058 158.4)",
+          "oklch(95% 0.058 158.4)"
+        ]
+      },
+      "pine": {
+        "role": "primary",
+        "displayName": "Pine",
+        "tonalRamp": [
+          "oklch(15% 0.047 163.5)",
+          "oklch(27% 0.047 163.5)",
+          "oklch(39% 0.047 163.5)",
+          "oklch(51% 0.047 163.5)",
+          "oklch(63% 0.047 163.5)",
+          "oklch(75% 0.047 163.5)",
+          "oklch(87% 0.047 163.5)",
+          "oklch(95% 0.047 163.5)"
+        ]
+      },
+      "lime": {
+        "role": "primary",
+        "displayName": "Lime",
+        "tonalRamp": [
+          "oklch(15% 0.118 122.4)",
+          "oklch(27% 0.118 122.4)",
+          "oklch(39% 0.118 122.4)",
+          "oklch(51% 0.118 122.4)",
+          "oklch(63% 0.118 122.4)",
+          "oklch(75% 0.118 122.4)",
+          "oklch(87% 0.118 122.4)",
+          "oklch(95% 0.118 122.4)"
+        ]
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "Focus green",
+        "tonalRamp": [
+          "oklch(15% 0.082 154.3)",
+          "oklch(27% 0.082 154.3)",
+          "oklch(39% 0.082 154.3)",
+          "oklch(51% 0.082 154.3)",
+          "oklch(63% 0.082 154.3)",
+          "oklch(75% 0.082 154.3)",
+          "oklch(87% 0.082 154.3)",
+          "oklch(95% 0.082 154.3)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "oklch(15% 0.026 162.1)",
+          "oklch(27% 0.026 162.1)",
+          "oklch(39% 0.026 162.1)",
+          "oklch(51% 0.026 162.1)",
+          "oklch(63% 0.026 162.1)",
+          "oklch(75% 0.026 162.1)",
+          "oklch(87% 0.026 162.1)",
+          "oklch(95% 0.026 162.1)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted ink",
+        "tonalRamp": [
+          "oklch(15% 0.025 162.2)",
+          "oklch(27% 0.025 162.2)",
+          "oklch(39% 0.025 162.2)",
+          "oklch(51% 0.025 162.2)",
+          "oklch(63% 0.025 162.2)",
+          "oklch(75% 0.025 162.2)",
+          "oklch(87% 0.025 162.2)",
+          "oklch(95% 0.025 162.2)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Green-grey rule",
+        "tonalRamp": [
+          "oklch(15% 0.017 137.0)",
+          "oklch(27% 0.017 137.0)",
+          "oklch(39% 0.017 137.0)",
+          "oklch(51% 0.017 137.0)",
+          "oklch(63% 0.017 137.0)",
+          "oklch(75% 0.017 137.0)",
+          "oklch(87% 0.017 137.0)",
+          "oklch(95% 0.017 137.0)"
+        ]
+      },
+      "warm-paper": {
+        "role": "neutral",
+        "displayName": "Warm paper",
+        "tonalRamp": [
+          "oklch(15% 0.009 113.2)",
+          "oklch(27% 0.009 113.2)",
+          "oklch(39% 0.009 113.2)",
+          "oklch(51% 0.009 113.2)",
+          "oklch(63% 0.009 113.2)",
+          "oklch(75% 0.009 113.2)",
+          "oklch(87% 0.009 113.2)",
+          "oklch(95% 0.009 113.2)"
+        ]
+      },
+      "panel-paper": {
+        "role": "neutral",
+        "displayName": "Panel paper",
+        "tonalRamp": [
+          "oklch(15% 0.007 115.7)",
+          "oklch(27% 0.007 115.7)",
+          "oklch(39% 0.007 115.7)",
+          "oklch(51% 0.007 115.7)",
+          "oklch(63% 0.007 115.7)",
+          "oklch(75% 0.007 115.7)",
+          "oklch(87% 0.007 115.7)",
+          "oklch(95% 0.007 115.7)"
+        ]
+      },
+      "on-pine": {
+        "role": "neutral",
+        "displayName": "Text on pine",
+        "tonalRamp": [
+          "oklch(15% 0.017 117.3)",
+          "oklch(27% 0.017 117.3)",
+          "oklch(39% 0.017 117.3)",
+          "oklch(51% 0.017 117.3)",
+          "oklch(63% 0.017 117.3)",
+          "oklch(75% 0.017 117.3)",
+          "oklch(87% 0.017 117.3)",
+          "oklch(95% 0.017 117.3)"
+        ]
+      },
+      "on-green": {
+        "role": "neutral",
+        "displayName": "Text on green",
+        "tonalRamp": [
+          "oklch(15% 0.000 0.0)",
+          "oklch(27% 0.000 0.0)",
+          "oklch(39% 0.000 0.0)",
+          "oklch(51% 0.000 0.0)",
+          "oklch(63% 0.000 0.0)",
+          "oklch(75% 0.000 0.0)",
+          "oklch(87% 0.000 0.0)",
+          "oklch(95% 0.000 0.0)"
+        ]
+      },
+      "selected-day": {
+        "role": "neutral",
+        "displayName": "Selected forecast day",
+        "tonalRamp": [
+          "oklch(15% 0.018 124.0)",
+          "oklch(27% 0.018 124.0)",
+          "oklch(39% 0.018 124.0)",
+          "oklch(51% 0.018 124.0)",
+          "oklch(63% 0.018 124.0)",
+          "oklch(75% 0.018 124.0)",
+          "oklch(87% 0.018 124.0)",
+          "oklch(95% 0.018 124.0)"
+        ]
+      },
+      "selected-date": {
+        "role": "neutral",
+        "displayName": "Selected calendar date",
+        "tonalRamp": [
+          "oklch(15% 0.022 123.6)",
+          "oklch(27% 0.022 123.6)",
+          "oklch(39% 0.022 123.6)",
+          "oklch(51% 0.022 123.6)",
+          "oklch(63% 0.022 123.6)",
+          "oklch(75% 0.022 123.6)",
+          "oklch(87% 0.022 123.6)",
+          "oklch(95% 0.022 123.6)"
+        ]
+      },
+      "field-line": {
+        "role": "neutral",
+        "displayName": "Field border",
+        "tonalRamp": [
+          "oklch(15% 0.025 149.3)",
+          "oklch(27% 0.025 149.3)",
+          "oklch(39% 0.025 149.3)",
+          "oklch(51% 0.025 149.3)",
+          "oklch(63% 0.025 149.3)",
+          "oklch(75% 0.025 149.3)",
+          "oklch(87% 0.025 149.3)",
+          "oklch(95% 0.025 149.3)"
+        ]
+      },
+      "occupied": {
+        "role": "tertiary",
+        "displayName": "Occupied date",
+        "tonalRamp": [
+          "oklch(15% 0.083 59.6)",
+          "oklch(27% 0.083 59.6)",
+          "oklch(39% 0.083 59.6)",
+          "oklch(51% 0.083 59.6)",
+          "oklch(63% 0.083 59.6)",
+          "oklch(75% 0.083 59.6)",
+          "oklch(87% 0.083 59.6)",
+          "oklch(95% 0.083 59.6)"
+        ]
+      },
+      "error": {
+        "role": "tertiary",
+        "displayName": "Error rust",
+        "tonalRamp": [
+          "oklch(15% 0.128 34.4)",
+          "oklch(27% 0.128 34.4)",
+          "oklch(39% 0.128 34.4)",
+          "oklch(51% 0.128 34.4)",
+          "oklch(63% 0.128 34.4)",
+          "oklch(75% 0.128 34.4)",
+          "oklch(87% 0.128 34.4)",
+          "oklch(95% 0.128 34.4)"
+        ]
+      },
+      "wind": {
+        "role": "secondary",
+        "displayName": "Wind",
+        "tonalRamp": [
+          "oklch(15% 0.066 159.2)",
+          "oklch(27% 0.066 159.2)",
+          "oklch(39% 0.066 159.2)",
+          "oklch(51% 0.066 159.2)",
+          "oklch(63% 0.066 159.2)",
+          "oklch(75% 0.066 159.2)",
+          "oklch(87% 0.066 159.2)",
+          "oklch(95% 0.066 159.2)"
+        ]
+      },
+      "nuclear": {
+        "role": "secondary",
+        "displayName": "Nuclear",
+        "tonalRamp": [
+          "oklch(15% 0.081 134.7)",
+          "oklch(27% 0.081 134.7)",
+          "oklch(39% 0.081 134.7)",
+          "oklch(51% 0.081 134.7)",
+          "oklch(63% 0.081 134.7)",
+          "oklch(75% 0.081 134.7)",
+          "oklch(87% 0.081 134.7)",
+          "oklch(95% 0.081 134.7)"
+        ]
+      },
+      "solar": {
+        "role": "secondary",
+        "displayName": "Solar",
+        "tonalRamp": [
+          "oklch(15% 0.126 84.0)",
+          "oklch(27% 0.126 84.0)",
+          "oklch(39% 0.126 84.0)",
+          "oklch(51% 0.126 84.0)",
+          "oklch(63% 0.126 84.0)",
+          "oklch(75% 0.126 84.0)",
+          "oklch(87% 0.126 84.0)",
+          "oklch(95% 0.126 84.0)"
+        ]
+      },
+      "biomass": {
+        "role": "secondary",
+        "displayName": "Biomass",
+        "tonalRamp": [
+          "oklch(15% 0.089 129.4)",
+          "oklch(27% 0.089 129.4)",
+          "oklch(39% 0.089 129.4)",
+          "oklch(51% 0.089 129.4)",
+          "oklch(63% 0.089 129.4)",
+          "oklch(75% 0.089 129.4)",
+          "oklch(87% 0.089 129.4)",
+          "oklch(95% 0.089 129.4)"
+        ]
+      },
+      "hydro": {
+        "role": "secondary",
+        "displayName": "Hydro",
+        "tonalRamp": [
+          "oklch(15% 0.061 187.3)",
+          "oklch(27% 0.061 187.3)",
+          "oklch(39% 0.061 187.3)",
+          "oklch(51% 0.061 187.3)",
+          "oklch(63% 0.061 187.3)",
+          "oklch(75% 0.061 187.3)",
+          "oklch(87% 0.061 187.3)",
+          "oklch(95% 0.061 187.3)"
+        ]
+      },
+      "gas": {
+        "role": "secondary",
+        "displayName": "Gas",
+        "tonalRamp": [
+          "oklch(15% 0.018 79.3)",
+          "oklch(27% 0.018 79.3)",
+          "oklch(39% 0.018 79.3)",
+          "oklch(51% 0.018 79.3)",
+          "oklch(63% 0.018 79.3)",
+          "oklch(75% 0.018 79.3)",
+          "oklch(87% 0.018 79.3)",
+          "oklch(95% 0.018 79.3)"
+        ]
+      },
+      "imports": {
+        "role": "secondary",
+        "displayName": "Imports",
+        "tonalRamp": [
+          "oklch(15% 0.024 71.7)",
+          "oklch(27% 0.024 71.7)",
+          "oklch(39% 0.024 71.7)",
+          "oklch(51% 0.024 71.7)",
+          "oklch(63% 0.024 71.7)",
+          "oklch(75% 0.024 71.7)",
+          "oklch(87% 0.024 71.7)",
+          "oklch(95% 0.024 71.7)"
+        ]
+      },
+      "coal": {
+        "role": "secondary",
+        "displayName": "Coal",
+        "tonalRamp": [
+          "oklch(15% 0.018 94.4)",
+          "oklch(27% 0.018 94.4)",
+          "oklch(39% 0.018 94.4)",
+          "oklch(51% 0.018 94.4)",
+          "oklch(63% 0.018 94.4)",
+          "oklch(75% 0.018 94.4)",
+          "oklch(87% 0.018 94.4)",
+          "oklch(95% 0.018 94.4)"
+        ]
+      },
+      "other": {
+        "role": "secondary",
+        "displayName": "Other generation",
+        "tonalRamp": [
+          "oklch(15% 0.020 84.6)",
+          "oklch(27% 0.020 84.6)",
+          "oklch(39% 0.020 84.6)",
+          "oklch(51% 0.020 84.6)",
+          "oklch(63% 0.020 84.6)",
+          "oklch(75% 0.020 84.6)",
+          "oklch(87% 0.020 84.6)",
+          "oklch(95% 0.020 84.6)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The page heading."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Main panel headings."
+      },
+      "result-time": {
+        "displayName": "Recommended time",
+        "purpose": "The interval in the recommendation panel."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Panel descriptions."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Booking field labels and section navigation."
+      }
+    },
+    "motion": [
+      {
+        "name": "button-state",
+        "value": "150ms ease",
+        "purpose": "Transitions button background and border colors. Reduced motion disables the transition."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-panels",
+        "value": "950px"
+      },
+      {
+        "name": "stacked-columns",
+        "value": "730px"
+      },
+      {
+        "name": "compact-controls",
+        "value": "420px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Use this time",
+      "kind": "button",
+      "refersTo": "button-lime",
+      "description": "Carries the forecast interval into the charger booking form.",
+      "html": "<div class=\"ds-button-lime-surface\"><button type=\"button\" class=\"ds-button-lime\">Use this time<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m7 7 10 10M17 7v10H7\"/></svg></button></div>",
+      "css": ".ds-button-lime-surface { padding: .75rem; background: var(--forest, #153628); border-radius: 8px; }\n.ds-button-lime { box-sizing: border-box; display: inline-flex; justify-content: space-between; align-items: center; gap: .6rem; width: 100%; min-height: 44px; padding: .55rem .85rem; border: 1px solid transparent; border-radius: 8px; background: var(--lime, #d2ed93); color: var(--forest, #153628); font: 680 1rem \"Instrument Sans Variable\", sans-serif; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }\n.ds-button-lime:hover { background: #e4f5bd; }\n.ds-button-lime:focus-visible { outline: 2px solid var(--lime, #d2ed93); outline-offset: 3px; }\n.ds-button-lime:disabled { opacity: .68; cursor: wait; }\n@media (prefers-reduced-motion: reduce) { .ds-button-lime { transition: none; } }"
+    },
+    {
+      "name": "Confirm booking",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Submits the charger reservation.",
+      "html": "<button type=\"button\" class=\"ds-button-primary\">Confirm booking<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M12 5l7 7-7 7\"/></svg></button>",
+      "css": ".ds-button-primary { box-sizing: border-box; display: inline-flex; justify-content: space-between; align-items: center; gap: .6rem; min-height: 44px; padding: .55rem .85rem; border: 1px solid transparent; border-radius: 8px; background: var(--green, #244b36); color: #fff; font: 680 1rem \"Instrument Sans Variable\", sans-serif; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }\n.ds-button-primary:hover { background: #173b28; }\n.ds-button-primary:focus-visible { outline: 2px solid var(--ring, #39704d); outline-offset: 3px; }\n.ds-button-primary:disabled { opacity: .68; cursor: wait; }\n@media (prefers-reduced-motion: reduce) { .ds-button-primary { transition: none; } }"
+    },
+    {
+      "name": "Outlined action",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Use for cancellation or retries on light surfaces.",
+      "html": "<button type=\"button\" class=\"ds-button-secondary\">Try again</button>",
+      "css": ".ds-button-secondary { box-sizing: border-box; display: inline-flex; justify-content: center; align-items: center; gap: .6rem; min-height: 44px; padding: .55rem .85rem; border: 1px solid var(--line, #d5ddd2); border-radius: 8px; background: var(--paper, #fcfdf8); color: var(--ink, #182820); font: 680 1rem \"Instrument Sans Variable\", sans-serif; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }\n.ds-button-secondary:hover { background: #edf2e5; }\n.ds-button-secondary:focus-visible { outline: 2px solid var(--ring, #39704d); outline-offset: 3px; }\n.ds-button-secondary:disabled { opacity: .68; cursor: wait; }\n@media (prefers-reduced-motion: reduce) { .ds-button-secondary { transition: none; } }"
+    },
+    {
+      "name": "Outlined action on pine",
+      "kind": "button",
+      "refersTo": "button-secondary-pine",
+      "description": "Retries a recommendation request inside the pine panel.",
+      "html": "<div class=\"ds-button-secondary-pine-surface\"><button type=\"button\" class=\"ds-button-secondary-pine\">Try again</button></div>",
+      "css": ".ds-button-secondary-pine-surface { padding: .75rem; background: var(--forest, #153628); border-radius: 8px; }\n.ds-button-secondary-pine { box-sizing: border-box; display: inline-flex; justify-content: center; align-items: center; gap: .6rem; min-height: 44px; padding: .55rem .85rem; border: 1px solid #638371; border-radius: 8px; background: transparent; color: #f3f8ec; font: 680 1rem \"Instrument Sans Variable\", sans-serif; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }\n.ds-button-secondary-pine:hover { background: #2d5140; }\n.ds-button-secondary-pine:focus-visible { outline: 2px solid var(--lime, #d2ed93); outline-offset: 3px; }\n.ds-button-secondary-pine:disabled { opacity: .68; cursor: wait; }\n@media (prefers-reduced-motion: reduce) { .ds-button-secondary-pine { transition: none; } }"
+    },
+    {
+      "name": "Booking field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "A visible label and a native control on panel paper.",
+      "html": "<label class=\"ds-booking-field\">Duration<select><option>1 hour</option><option selected>2 hours</option><option>3 hours</option><option>4 hours</option><option>5 hours</option><option>6 hours</option></select></label>",
+      "css": ".ds-booking-field { display: grid; gap: .35rem; color: var(--ink, #182820); font: 650 .9rem \"Instrument Sans Variable\", sans-serif; }\n.ds-booking-field select { box-sizing: border-box; width: 100%; min-width: 0; height: 44px; border: 1px solid #aebdb0; border-radius: 7px; padding-inline: .66rem; background: var(--paper, #fcfdf8); color: inherit; font: inherit; font-weight: 500; cursor: pointer; }\n.ds-booking-field select:focus-visible { outline: 2px solid var(--ring, #39704d); outline-offset: 3px; }"
+    },
+    {
+      "name": "Section navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Anchor links to the forecast and booking sections.",
+      "html": "<nav class=\"ds-section-navigation\" aria-label=\"Main navigation\"><a href=\"#forecast\">Forecast</a><a href=\"#booking-heading\">Book a charger <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 17 17 7M7 7h10v10\"/></svg></a></nav>",
+      "css": ".ds-section-navigation { display: flex; align-items: center; gap: 1.55rem; font: 650 .9rem \"Instrument Sans Variable\", sans-serif; color: var(--ink, #182820); }\n.ds-section-navigation a { display: inline-flex; align-items: center; gap: .2rem; padding-block: .55rem; color: inherit; text-decoration: none; text-underline-offset: .23em; }\n.ds-section-navigation a:last-child { color: var(--green, #244b36); }\n.ds-section-navigation a:hover { text-decoration: underline; }\n.ds-section-navigation a:focus-visible { outline: 2px solid var(--ring, #39704d); outline-offset: 3px; }\n@media (max-width: 420px) { .ds-section-navigation { gap: .6rem; font-size: .79rem; } .ds-section-navigation svg { display: none; } }"
+    },
+    {
+      "name": "UK local time label",
+      "kind": "chip",
+      "refersTo": "time-zone-label",
+      "description": "Labels the time basis for the forecast and bookings.",
+      "html": "<span class=\"ds-time-zone-label\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6h4\"/></svg> UK local time</span>",
+      "css": ".ds-time-zone-label { display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .72rem; border: 1px solid var(--line, #d5ddd2); border-radius: 7px; color: var(--muted, #52635a); font: 620 .82rem \"Instrument Sans Variable\", sans-serif; white-space: nowrap; }"
+    },
+    {
+      "name": "Recommendation panel",
+      "kind": "card",
+      "refersTo": "recommendation-panel",
+      "description": "Groups the recommended date, local interval and clean-energy share.",
+      "html": "<section class=\"ds-recommendation-panel\"><div class=\"ds-recommendation-icon\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46L12.06 9h6.95a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46L10.94 14H4z\"/></svg></div><h2>Best time to charge</h2><p class=\"ds-recommendation-description\">Search tomorrow and the day after.</p><div class=\"ds-recommendation-result\"><p class=\"ds-recommendation-date\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6h4\"/></svg> Mon 30 Nov</p><p class=\"ds-recommendation-time\">04:00–07:00</p><p class=\"ds-recommendation-share\"><strong>73.4%</strong> clean energy on average</p></div></section>",
+      "css": ".ds-recommendation-panel { padding: 1.65rem; border-radius: 15px; background: var(--forest, #153628); color: #f5f8eb; font-family: \"Instrument Sans Variable\", sans-serif; }\n.ds-recommendation-panel h2 { margin: 0; font-size: 1.7rem; font-weight: 700; line-height: 1.15; letter-spacing: -.035em; }\n.ds-recommendation-panel p { margin: 0; }\n.ds-recommendation-icon { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; margin-bottom: .9rem; border-radius: 8px; background: #2d5140; color: var(--lime, #d2ed93); }\n.ds-recommendation-panel .ds-recommendation-description { margin-top: .32rem; color: #c6dbce; font-size: .95rem; line-height: 1.45; }\n.ds-recommendation-result { margin: 1.3rem 0 1rem; padding-top: 1.1rem; border-top: 1px solid #597865; }\n.ds-recommendation-date { display: flex; align-items: center; gap: .4rem; color: #c6dbce; font-size: .9rem; }\n.ds-recommendation-panel .ds-recommendation-time { margin-top: .18rem; font-size: 2.45rem; line-height: 1.16; letter-spacing: -.04em; font-weight: 660; font-variant-numeric: tabular-nums; }\n.ds-recommendation-panel .ds-recommendation-share { margin-top: .38rem; color: #ddebe0; font-size: .89rem; }\n.ds-recommendation-share strong { color: var(--lime, #d2ed93); }\n@media (max-width: 950px) { .ds-recommendation-panel { padding: 1.25rem; } }\n@media (max-width: 420px) { .ds-recommendation-panel { padding: .95rem; } }"
+    },
+    {
+      "name": "Electricity mix day",
+      "kind": "custom",
+      "refersTo": "mix-day-selected",
+      "description": "Compares a day’s source mix, coverage and clean-energy share.",
+      "html": "<button type=\"button\" class=\"ds-mix-day\" aria-pressed=\"true\"><span class=\"ds-mix-name\"><strong>Day after</strong><small>30 Nov</small></span><span class=\"ds-mix-reading\"><span class=\"ds-mix-bar\" aria-hidden=\"true\"><span style=\"background:#39684f;flex-grow:55.8\"></span><span style=\"background:#71915f;flex-grow:11.5\"></span><span style=\"background:#d2a542;flex-grow:.9\"></span><span style=\"background:#92af73;flex-grow:2.9\"></span><span style=\"background:#9a9388;flex-grow:20.3\"></span><span style=\"background:#beb2a4;flex-grow:8.6\"></span></span><small>46/48 intervals</small></span><span class=\"ds-mix-share\"><strong>71.1%</strong><small><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 4c-2 2-4 3-7 3a6 6 0 0 0 0 12c4 0 7-4 7-9V4zM5 21l8-8\"/></svg> Cleanest</small></span><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></button>",
+      "css": ".ds-mix-day { display: grid; width: 100%; grid-template-columns: 5.2rem minmax(0, 1fr) 5rem 1rem; align-items: center; gap: .82rem; padding: .76rem .7rem; text-align: left; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--ink, #182820); font-family: \"Instrument Sans Variable\", sans-serif; cursor: pointer; }\n.ds-mix-day:hover { background: #f0f4e9; }\n.ds-mix-day[aria-pressed=\"true\"] { background: #edf2e5; border-color: #d6e0cc; }\n.ds-mix-day:focus-visible { outline: 2px solid var(--ring, #39704d); outline-offset: 3px; }\n.ds-mix-name, .ds-mix-reading, .ds-mix-share { display: grid; gap: .26rem; }\n.ds-mix-name { font-size: .96rem; } .ds-mix-day small { color: var(--muted, #52635a); font-size: .82rem; }\n.ds-mix-bar { display: flex; height: .6rem; overflow: hidden; border-radius: 3px; background: #e3e8df; } .ds-mix-bar span { flex-basis: 0; min-width: 0; }\n.ds-mix-share { text-align: right; } .ds-mix-share strong { font-size: 1.28rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }\n.ds-mix-share small { display: flex; justify-content: end; align-items: center; gap: .2rem; font-size: .75rem; } .ds-mix-share svg { color: var(--green, #244b36); }\n.ds-mix-day > svg { color: #667d6c; }\n@media (max-width: 950px) { .ds-mix-day { grid-template-columns: 4.75rem minmax(0, 1fr) 4.1rem 1rem; gap: .4rem; } }\n@media (max-width: 420px) { .ds-mix-day { grid-template-columns: 4.1rem minmax(0, 1fr) 3.55rem .65rem; padding-inline: .4rem; } .ds-mix-day small { font-size: .74rem; } .ds-mix-name { font-size: .85rem; } .ds-mix-share strong { font-size: 1.05rem; } .ds-mix-day > svg { width: .65rem; } }"
+    },
+    {
+      "name": "Calendar date",
+      "kind": "custom",
+      "refersTo": "calendar-day-selected",
+      "description": "Shows a selected date with an accessible occupancy label.",
+      "html": "<button type=\"button\" class=\"ds-calendar-date\" aria-pressed=\"true\" aria-label=\"Mon 30 Nov, has bookings\"><span>Mon</span><strong>30</strong><span class=\"ds-calendar-dot\" aria-hidden=\"true\"></span></button>",
+      "css": ".ds-calendar-date { display: grid; justify-items: center; gap: .23rem; width: 4rem; padding: .5rem 0; border: 1px solid var(--line, #d5ddd2); border-radius: 7px; background: var(--paper, #fcfdf8); color: var(--ink, #182820); font: 1rem \"Instrument Sans Variable\", sans-serif; cursor: pointer; }\n.ds-calendar-date span:first-child { color: var(--muted, #52635a); font-size: .76rem; }\n.ds-calendar-date:hover { background: #f0f4e9; }\n.ds-calendar-date[aria-pressed=\"true\"] { background: #eaf0e0; border-color: #4b7253; }\n.ds-calendar-date:focus-visible { outline: 2px solid var(--ring, #39704d); outline-offset: 3px; }\n.ds-calendar-dot { width: 5px; height: 5px; border-radius: 50%; background: #7d4f27; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "A readable forecast you can act on.",
+    "overview": "Green Current uses light paper surfaces for comparing generation and managing bookings. A dark pine panel gives the recommended time a distinct place in the forecast. The interface supports a quick decision with aligned readings, plain labels and explicit data coverage.",
+    "keyCharacteristics": [
+      "Proportional generation bars with a labelled source breakdown.",
+      "A lime forecast action and a green booking confirmation.",
+      "A seven-day charger calendar with a written list of booked times."
+    ],
+    "dos": [
+      "Do pair every generation bar with its interval count and expose the selected day's shares as text.",
+      "Do show UK local dates and 24-hour times in application-formatted results.",
+      "Do give selected, busy and error states a text label or accessible name alongside their color treatment."
+    ]
+  }
+}
