@@ -65,11 +65,13 @@ export function ChargingRecommendation({ onChoose }: { onChoose: (recommendation
           ))}
         </div>
       </fieldset>
-      {window ? (
-        <button className="button lime" type="button" onClick={() => onChoose({ ...window, durationHours: duration })}>
-          {t('useTime')} <ArrowDownRight size={19} aria-hidden="true" />
-        </button>
-      ) : null}
+      <div className="recommendation-action">
+        {window ? (
+          <button className="button lime" type="button" onClick={() => onChoose({ ...window, durationHours: duration })}>
+            {t('useTime')} <ArrowDownRight size={19} aria-hidden="true" />
+          </button>
+        ) : <span className="recommendation-action-placeholder" aria-hidden="true" />}
+      </div>
       {coverage ? (
         <p className="forecast-note">
           {t(coverage.freshness === 'stale' ? 'staleWindowCoverage' : 'windowCoverage', {
