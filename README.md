@@ -1,3 +1,6 @@
+# LINK TO APP
+https://green-current.vercel.app/
+
 # Green Current
 
 An EV charging planner for Great Britain with English and Polish interfaces. Compare three days of electricity generation, find the cleanest forecast window for a 1–6 hour charge, and book or cancel a charger.
