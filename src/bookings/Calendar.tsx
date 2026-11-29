@@ -3,8 +3,9 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { apiMessage, loadOccupancy } from '../api';
 import { Loading, Problem } from '../Feedback';
 import { useLocale } from '../preferences';
-import { addDays, dayStart, overlapsDay } from '../time';
+import { addDays, dayInterval, dayStart, overlaps } from '../time';
 import { useResource } from '../useResource';
+import { CalendarTimeline } from './CalendarTimeline';
 
 export const CALENDAR_DAYS = 7;
 export type CalendarView = { start: string; day: string };
@@ -28,7 +29,6 @@ export function Calendar({ view, onViewChange, occupancy }: {
   const days = Array.from({ length: CALENDAR_DAYS }, (_, index) => addDays(view.start, index));
   const { result, reload } = occupancy;
   const intervals = result.status === 'ready' ? result.data.intervals : [];
-  const selected = intervals.filter((interval) => overlapsDay(interval, view.day));
 
   function moveWeek(direction: -1 | 1) {
     const start = addDays(view.start, direction * CALENDAR_DAYS);
@@ -53,7 +53,8 @@ export function Calendar({ view, onViewChange, occupancy }: {
       </div>
       <div className="calendar-days" role="group" aria-label={t('calendarSelect')}>
         {days.map((day) => {
-          const busy = intervals.some((interval) => overlapsDay(interval, day));
+          const bounds = dayInterval(day);
+          const busy = intervals.some((interval) => overlaps(interval, bounds));
           return (
             <button className="calendar-day" type="button" key={day} aria-pressed={view.day === day}
               aria-label={busy ? t('busyDay', { date: format.fullDate(day) }) : format.fullDate(day)}
@@ -65,12 +66,10 @@ export function Calendar({ view, onViewChange, occupancy }: {
         })}
       </div>
       <div className="calendar-intervals">
-        <h4>{format.fullDate(view.day)}</h4>
+        {result.status !== 'ready' ? <h4>{format.fullDate(view.day)}</h4> : null}
         {result.status === 'loading' ? <Loading label={t('loadingCalendar')} /> : null}
         {result.status === 'error' ? <Problem message={t(apiMessage(result.error, 'calendarFailed'))} retry={reload} /> : null}
-        {result.status === 'ready' ? selected.length ? (
-          <ul>{selected.map((interval) => <li key={interval.startsAt}>{format.interval(interval)}</li>)}</ul>
-        ) : <p>{t('noDayBookings')}</p> : null}
+        {result.status === 'ready' ? <CalendarTimeline date={view.day} intervals={intervals} /> : null}
       </div>
     </section>
   );

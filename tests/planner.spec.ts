@@ -140,9 +140,9 @@ test('shows a conflict, saves a booking, updates the calendar and cancels', asyn
   await page.goto('/');
   await page.getByRole('button', { name: 'Use this time' }).click();
   await page.getByRole('button', { name: 'Confirm booking' }).click();
-  await expect(page.getByRole('alert')).toContainText('already booked');
+  await expect(page.getByRole('alert')).toContainText('This time overlaps an existing booking.');
   await page.getByRole('combobox', { name: 'Language' }).selectOption('pl');
-  await expect(page.getByRole('alert')).toContainText('Ta ładowarka jest już zarezerwowana');
+  await expect(page.getByRole('alert')).toHaveText('Ten termin pokrywa się z rezerwacją. Zmień godzinę lub ładowarkę.');
   await page.getByRole('combobox', { name: 'Język' }).selectOption('en');
   await page.getByRole('button', { name: 'Confirm booking' }).click();
   await expect(page.locator('form').getByRole('status')).toContainText('Booking confirmed for');
@@ -176,6 +176,46 @@ test('the calendar follows a manually entered date and can still be browsed sepa
   await expect(date).toHaveValue('2026-12-14');
 });
 
+test('the calendar draws each portion of a reservation that crosses midnight', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 850 });
+  await mockReads(page);
+  await page.route('**/api/chargers/*/occupancy?*', (route) => route.fulfill({ json: { intervals: [
+    { startsAt: '2026-11-27T22:30:00Z', endsAt: '2026-11-28T00:30:00Z' },
+  ] } }));
+  await page.goto('/');
+  const calendar = page.getByRole('region', { name: 'Charger calendar' });
+  const block = calendar.locator('.calendar-timeline-booking');
+  await expect(calendar.getByRole('listitem')).toHaveText('22:30 – 24:00');
+  await expect(calendar.getByRole('img', { name: 'Continues into the next day' })).toBeVisible();
+  expect(await block.evaluate((element) => Number.parseFloat(element.style.width))).toBeCloseTo(100 * 1.5 / 24);
+
+  await calendar.getByRole('button', { name: /Sat,? 28 Nov, has bookings/ }).click();
+  await expect(calendar.getByRole('listitem')).toHaveText('00:00 – 00:30');
+  await expect(calendar.getByRole('img', { name: 'Started the previous day' })).toBeVisible();
+  expect(await block.evaluate((element) => Number.parseFloat(element.style.width))).toBeCloseTo(100 * 0.5 / 24);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test('the calendar scales bookings to short and long local days and distinguishes repeated times', async ({ page }) => {
+  await mockReads(page);
+  await page.route('**/api/chargers/*/occupancy?*', (route) => route.fulfill({ json: { intervals: [
+    { startsAt: '2027-03-28T00:30:00Z', endsAt: '2027-03-28T01:30:00Z' },
+    { startsAt: '2027-10-31T00:30:00Z', endsAt: '2027-10-31T01:30:00Z' },
+  ] } }));
+  await page.goto('/');
+  const date = page.getByLabel('Date', { exact: true });
+  const calendar = page.getByRole('region', { name: 'Charger calendar' });
+  const block = calendar.locator('.calendar-timeline-booking');
+
+  await date.fill('2027-03-28');
+  await expect(calendar.getByRole('listitem')).toHaveText('00:30 UTC+00:00 – 02:30 UTC+01:00');
+  expect(await block.evaluate((element) => Number.parseFloat(element.style.width))).toBeCloseTo(100 / 23);
+
+  await date.fill('2027-10-31');
+  await expect(calendar.getByRole('listitem')).toHaveText('01:30 UTC+01:00 – 01:30 UTC+00:00');
+  expect(await block.evaluate((element) => Number.parseFloat(element.style.width))).toBeCloseTo(100 / 25);
+});
+
 test('booking summary checks overlaps after midnight and reports when the loaded week cannot confirm availability', async ({ page }) => {
   await mockReads(page);
   const interval = { startsAt: '2026-12-04T00:30:00Z', endsAt: '2026-12-04T01:30:00Z' };
@@ -194,6 +234,39 @@ test('booking summary checks overlaps after midnight and reports when the loaded
   await expect(page.getByText('No conflicts in the latest calendar.')).toBeVisible();
   await page.getByRole('button', { name: 'Next seven days' }).click();
   await expect(page.getByText('Availability will be checked when you book.')).toBeVisible();
+});
+
+test('booking feedback stays in place when a slot changes from clear to occupied or past', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 850 });
+  await mockReads(page);
+  await page.route('**/api/chargers/*/occupancy?*', (route) => route.fulfill({ json: { intervals: [
+    { startsAt: '2026-11-27T14:00:00Z', endsAt: '2026-11-27T16:00:00Z' },
+  ] } }));
+  await page.goto('/');
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('pl');
+  await page.evaluate(() => document.fonts.ready);
+
+  const form = page.locator('form');
+  const start = form.getByLabel('Godzina rozpoczęcia');
+  const confirm = form.getByRole('button', { name: 'Potwierdź rezerwację' });
+  const alert = form.getByRole('alert');
+  const layout = () => form.evaluate((element) => ({
+    height: element.getBoundingClientRect().height,
+    buttonTop: element.querySelector('button')!.getBoundingClientRect().top - element.getBoundingClientRect().top,
+  }));
+
+  await start.fill('17:00');
+  await expect(form.getByRole('status')).toHaveText('Brak kolizji w aktualnym kalendarzu.');
+  const initialLayout = await layout();
+  await start.fill('14:30');
+  await expect(alert).toHaveText('Ten termin pokrywa się z rezerwacją. Zmień godzinę lub ładowarkę.');
+  expect(await layout()).toEqual(initialLayout);
+
+  await start.fill('09:00');
+  await confirm.click();
+  await expect(alert).toHaveText('Wybierz godzinę rozpoczęcia w przyszłości.');
+  await expect(form.getByRole('status')).toBeEmpty();
+  expect(await layout()).toEqual(initialLayout);
 });
 
 test('completed and cancelled bookings are found in history without booking actions', async ({ page }) => {

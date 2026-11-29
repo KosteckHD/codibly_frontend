@@ -44,6 +44,7 @@ export function BookingForm({ chargers, chargerId, onChargerChange, date, onDate
       availability = 'availabilityClear';
     }
   }
+  const problem = error ?? (!confirmation && availability === 'availabilityConflict' ? availability : undefined);
 
   function clearFeedback() {
     setError(undefined);
@@ -52,7 +53,7 @@ export function BookingForm({ chargers, chargerId, onChargerChange, date, onDate
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    clearFeedback();
+    setConfirmation(undefined);
     if (!selected) {
       setError(options.length === 2 ? 'chooseOccurrence' : 'missingLocalTime');
       return;
@@ -65,6 +66,7 @@ export function BookingForm({ chargers, chargerId, onChargerChange, date, onDate
     setPending(true);
     try {
       const booking = await onBook({ chargerId, startsAt: selected.instant, durationHours: duration });
+      setError(undefined);
       setConfirmation(booking);
     } catch (cause) {
       setError(apiMessage(cause, 'bookingFailed'));
@@ -112,18 +114,22 @@ export function BookingForm({ chargers, chargerId, onChargerChange, date, onDate
               {matchesRecommendation ? <span>{t('chosenTime')}</span> : null}
             </p>
             <p>{format.interval(interval, { showOffsets: options.length === 2 })}</p>
-            {!confirmation ? (
-              <p className="booking-availability" data-conflict={availability === 'availabilityConflict'} aria-live="polite">{t(availability)}</p>
-            ) : null}
           </div>
         ) : null}
-        {error ? <Problem message={t(error)} /> : null}
+        <div className="booking-feedback" data-reserve-text={t('availabilityConflict')}>
+          {problem ? <Problem message={t(problem)} /> : null}
+          <div role="status">
+            {confirmation ? (
+              <p className="success"><Check size={17} aria-hidden="true" />
+                {t('confirmed', { interval: format.interval(confirmation) })}
+              </p>
+            ) : interval && !problem ? <p className="booking-availability">{t(availability)}</p> : null}
+          </div>
+        </div>
         <button type="submit" className="button primary">
           {t(pending ? 'confirming' : 'confirm')} <ArrowRight size={17} aria-hidden="true" />
         </button>
       </fieldset>
-      <div role="status">{confirmation ? <p className="success"><Check size={17} aria-hidden="true" />
-        {t('confirmed', { interval: format.interval(confirmation) })}</p> : null}</div>
     </form>
   );
 }

@@ -55,7 +55,7 @@ class ApiError extends Error {
 }
 
 const knownErrors = new Map<string, Message>([
-  ['CHARGER_OCCUPIED', 'chargerOccupied'],
+  ['CHARGER_OCCUPIED', 'availabilityConflict'],
   ['CHARGER_NOT_FOUND', 'chargerMissing'],
   ['FORECAST_UNAVAILABLE', 'forecastUnavailable'],
   ['INVALID_INPUT', 'invalidInput'],

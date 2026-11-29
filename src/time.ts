@@ -81,6 +81,6 @@ export function overlaps(first: Interval, second: Interval) {
     Date.parse(first.endsAt) > Date.parse(second.startsAt);
 }
 
-export function overlapsDay(interval: Interval, date: string) {
-  return overlaps(interval, { startsAt: dayStart(date), endsAt: dayStart(addDays(date, 1)) });
+export function dayInterval(date: string) {
+  return { startsAt: dayStart(date), endsAt: dayStart(addDays(date, 1)) };
 }

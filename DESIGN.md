@@ -135,7 +135,7 @@ Green Current uses light paper surfaces for comparing generation and managing bo
 
 - Proportional generation bars with a labelled source breakdown.
 - A lime forecast action and a green booking confirmation.
-- A seven-day charger calendar with a written list of booked times.
+- A seven-day charger calendar with a day timeline and exact booked times.
 
 ## Colors
 
@@ -169,7 +169,7 @@ Use 12px corners for the forecast, recommendation and booking panels, 8px for ac
 - **Forecast day row.** Keep dates, proportional bars, coverage and clean share aligned to their column headings. Give the selected row a tinted fill and use the “Cleanest” label on the day with the highest available average.
 - **Half-hour chart.** Use a 0–100% scale and mark missing intervals with dashes. A labelled native range control selects an interval and exposes its time and value as text. Display UTC offsets on clock-change days. Mark the portion of the recommended window that falls on the selected day and label it below the chart.
 - **Recommendation.** Lead with the local date, 24-hour interval and average clean share. Place the one- to six-hour radio group below this result, followed by the action. Add the end date when the window crosses midnight and show the offsets when they differ.
-- **Booking form and calendar.** Keep visible labels above fields and pair date and start time. Before confirmation, display the charger, the full interval in the browser's time zone and any conflict visible in the calendar. Show seven dates with weekday labels and give the date strip extra width on phones. The selected day has a pressed state, and the detail area lists its booked intervals. Put completed and cancelled bookings in an expandable history.
+- **Booking form and calendar.** Keep visible labels above fields and pair date and start time. Before confirmation, display the charger, the full interval in the browser's time zone and any conflict visible in the calendar. Show seven dates with weekday labels and give the date strip extra width on phones. The selected day has a pressed state. Show occupied blocks on a day timeline and place exact times in compact labels underneath. Put completed and cancelled bookings in an expandable history.
 - **Navigation and feedback.** Keep the brand, section links and preferences in the header. Put loading, empty and error text in the affected area so the user can connect the message with the forecast, calendar or booking action.
 
 ## Do's and Don'ts
