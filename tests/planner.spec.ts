@@ -32,7 +32,7 @@ test('shows missing coverage and copies a cross-midnight forecast to the booking
   await page.getByRole('button', { name: 'Use this time' }).click();
   await expect(page.getByLabel('Date', { exact: true })).toHaveValue('2026-11-28');
   await expect(page.getByLabel('Start time')).toHaveValue('23:00');
-  await expect(page.getByText(/Sat,? 28 Nov, 23:00 – Sun,? 29 Nov, 02:00 UK time/)).toBeVisible();
+  await expect(page.getByText(/Sat,? 28 Nov, 23:00 – Sun,? 29 Nov, 02:00/)).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Duration', exact: true })).toHaveValue('3');
   await expect(page.getByRole('heading', { name: 'Book a charger' })).toBeFocused();
 });
@@ -214,17 +214,56 @@ test('completed and cancelled bookings are found in history without booking acti
   await expect(page.getByRole('button', { name: /Cancel booking at/ })).toHaveCount(1);
 });
 
-test('requires a choice for repeated UK times and rejects a spring-forward gap', async ({ page }) => {
-  await mockReads(page);
-  await page.goto('/');
-  await page.getByLabel('Date', { exact: true }).fill('2027-10-31');
-  await page.getByLabel('Start time').fill('01:30');
-  await expect(page.getByLabel('This time occurs twice').getByRole('option', { name: 'UTC+01:00' })).toHaveCount(1);
-  await expect(page.getByLabel('This time occurs twice').getByRole('option', { name: 'UTC+00:00' })).toHaveCount(1);
+test.describe('browser set to Warsaw time', () => {
+  test.use({ timezoneId: 'Europe/Warsaw' });
 
-  await page.getByLabel('Date', { exact: true }).fill('2027-03-28');
-  await page.getByRole('button', { name: 'Confirm booking' }).click();
-  await expect(page.getByRole('alert')).toContainText('This time does not occur');
+  test('shows and books the same instant even when the local date changes', async ({ page }) => {
+    await mockReads(page);
+    await page.route('**/api/session', (route) => route.fulfill({ status: 204 }));
+    await page.route('**/api/reservations', (route) => {
+      if (route.request().method() === 'GET') return route.fulfill({ json: { reservations: [] } });
+      expect(route.request().postDataJSON()).toEqual({
+        chargerId: charger.id, startsAt: window.startsAt, durationHours: 3,
+      });
+      return route.fulfill({ status: 201, json: { reservation: {
+        id: 'local-time-booking', chargerId: charger.id, ...window, durationHours: 3, canceledAt: null,
+      } } });
+    });
+
+    await page.goto('/');
+    await expect(page.getByText('Your local time (Europe/Warsaw)')).toBeVisible();
+    await expect(page.getByRole('button', { name: /tomorrow.*cleanest/i })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('slider')).toHaveAttribute('aria-valuetext', /01:00 – 01:30 · 0%$/);
+    await expect(page.locator('.trend-ticks span').last()).toHaveText('01:00');
+    const recommendation = page.getByRole('region', { name: 'Best time to charge' });
+    await expect(recommendation.getByText(/Sun,? 29 Nov/)).toBeVisible();
+    await expect(recommendation.locator('time')).toHaveText(['00:00', '03:00']);
+
+    const occupancy = page.waitForRequest((request) => {
+      const url = new URL(request.url());
+      return url.pathname.endsWith('/occupancy') && url.searchParams.get('from') === window.startsAt;
+    });
+    await page.getByRole('button', { name: 'Use this time' }).click();
+    await expect(page.getByLabel('Date', { exact: true })).toHaveValue('2026-11-29');
+    await expect(page.getByLabel('Start time')).toHaveValue('00:00');
+    await occupancy;
+    await expect(page.getByRole('button', { name: /Sun,? 29 Nov/ })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Confirm booking' }).click();
+    await expect(page.locator('form').getByRole('status')).toContainText('00:00 – 03:00');
+  });
+
+  test('requires a choice for repeated local times and rejects a spring-forward gap', async ({ page }) => {
+    await mockReads(page);
+    await page.goto('/');
+    await page.getByLabel('Date', { exact: true }).fill('2027-10-31');
+    await page.getByLabel('Start time').fill('02:30');
+    await expect(page.getByLabel('This time occurs twice').getByRole('option', { name: 'UTC+02:00' })).toHaveCount(1);
+    await expect(page.getByLabel('This time occurs twice').getByRole('option', { name: 'UTC+01:00' })).toHaveCount(1);
+
+    await page.getByLabel('Date', { exact: true }).fill('2027-03-28');
+    await page.getByRole('button', { name: 'Confirm booking' }).click();
+    await expect(page.getByRole('alert')).toContainText('This time does not occur');
+  });
 });
 
 test('language and theme persist, and both layouts fit mobile through desktop', async ({ page }) => {

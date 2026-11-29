@@ -7,7 +7,7 @@ import { Problem } from '../Feedback';
 import type { Recommendation } from '../forecast/ChargingRecommendation';
 import type { Message } from '../messages';
 import { useLocale } from '../preferences';
-import { addHours, localParts, localTimeOptions, overlaps, ukToday } from '../time';
+import { addHours, localParts, localTimeOptions, localToday, overlaps } from '../time';
 import type { CalendarOccupancy } from './Calendar';
 
 export function BookingForm({ chargers, chargerId, onChargerChange, date, onDateChange, recommendation, onBook, occupancy }: {
@@ -83,7 +83,7 @@ export function BookingForm({ chargers, chargerId, onChargerChange, date, onDate
         </label>
         <div className="date-time-fields">
           <label>{t('date')}
-            <input type="date" required min={ukToday()} max="9999-12-31" value={date} onChange={(event) => {
+            <input type="date" required min={localToday()} max="9999-12-31" value={date} onChange={(event) => {
               onDateChange(event.target.value); chooseRepeat(''); clearFeedback();
             }} />
           </label>
@@ -111,7 +111,7 @@ export function BookingForm({ chargers, chargerId, onChargerChange, date, onDate
             <p className="booking-summary-title"><strong>{chargerName}</strong>
               {matchesRecommendation ? <span>{t('chosenTime')}</span> : null}
             </p>
-            <p>{t('bookingInterval', { interval: format.interval(interval, { showOffsets: options.length === 2 }) })}</p>
+            <p>{format.interval(interval, { showOffsets: options.length === 2 })}</p>
             {!confirmation ? (
               <p className="booking-availability" data-conflict={availability === 'availabilityConflict'} aria-live="polite">{t(availability)}</p>
             ) : null}

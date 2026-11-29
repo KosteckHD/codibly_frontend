@@ -10,7 +10,7 @@ React and TypeScript with Vite. The API lives in a separate Node.js and PostgreS
 
 ## Users
 
-Drivers in Great Britain who can choose when to charge their electric vehicle. The interface supports English and Polish and displays dates and times in the UK time zone.
+Drivers who can choose when to charge their electric vehicle in Great Britain. The interface supports English and Polish and shows charging times and bookings in the browser's time zone. Forecast days follow UK time.
 
 ## Product purpose
 

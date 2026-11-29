@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import type { CleanTimeline, Interval } from '../api';
 import { useLocale } from '../preferences';
+import { localParts } from '../time';
 
 const HALF_HOUR_MS = 30 * 60_000;
 
@@ -35,15 +36,17 @@ export function CleanTrend({ timeline, recommendation }: { timeline: CleanTimeli
   }
 
   const share = timeline.shares[index];
+  const timelineEnd = intervalStart(timeline.startsAt, timeline.shares.length);
+  const showOffsets = localParts(timeline.startsAt).offset !== localParts(timelineEnd).offset;
   const reading = t('trendReading', {
     period: format.interval({
       startsAt: intervalStart(timeline.startsAt, index),
       endsAt: intervalStart(timeline.startsAt, index + 1),
-    }, { showOffsets: timeline.shares.length !== 48 }),
+    }, { showOffsets }),
     share: share === null || share === undefined ? t('noData') : format.percentage(share),
   });
-  const ticks = [0, 0.25, 0.5, 0.75].map((position) =>
-    format.time(intervalStart(timeline.startsAt, Math.round(position * timeline.shares.length))),
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((position) =>
+    format.time(intervalStart(timeline.startsAt, position * timeline.shares.length)),
   );
   const band = recommendedBand(timeline, recommendation);
 
@@ -62,7 +65,7 @@ export function CleanTrend({ timeline, recommendation }: { timeline: CleanTimeli
             ))}
           </div>
         </div>
-        <div className="trend-ticks">{ticks.map((tick, i) => <span key={i}>{tick}</span>)}<span>24:00</span></div>
+        <div className="trend-ticks">{ticks.map((tick, i) => <span key={i}>{tick}</span>)}</div>
       </div>
       {band && recommendation ? (
         <p className="trend-window-caption">{t('trendRecommendation', { interval: format.interval(recommendation) })}</p>

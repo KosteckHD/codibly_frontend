@@ -4,7 +4,7 @@ export default defineConfig({
   testDir: './tests',
   use: {
     baseURL: 'http://localhost:5173',
-    timezoneId: 'America/Los_Angeles',
+    timezoneId: 'Europe/London',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

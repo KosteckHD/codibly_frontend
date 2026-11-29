@@ -6,7 +6,7 @@ import { Loading, Problem } from '../Feedback';
 import type { Recommendation } from '../forecast/ChargingRecommendation';
 import type { Message } from '../messages';
 import { useLocale } from '../preferences';
-import { addDays, isDateInputValue, localParts, ukToday } from '../time';
+import { addDays, isDateInputValue, localParts, localToday } from '../time';
 import { useResource } from '../useResource';
 import { BookingForm } from './BookingForm';
 import { Calendar, CALENDAR_DAYS, useCalendarOccupancy } from './Calendar';
@@ -23,7 +23,7 @@ function BookingControls({ chargers, chargerId, onChargerChange, recommendation,
   onBook: (booking: BookingInput) => Promise<Reservation>;
   calendarRevision: number;
 }) {
-  const [date, setDate] = useState(() => recommendation ? localParts(recommendation.startsAt).date : ukToday());
+  const [date, setDate] = useState(() => recommendation ? localParts(recommendation.startsAt).date : localToday());
   const [view, setView] = useState<CalendarView>(() => ({ start: date, day: date }));
   const occupancy = useCalendarOccupancy(chargerId, view.start, calendarRevision);
 

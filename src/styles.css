@@ -116,8 +116,10 @@ h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.08; font-weight: 670; }
   color: var(--muted);
   font-weight: 620;
   font-size: .82rem;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
+.time-zone svg { flex: none; }
 
 .forecast-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.5rem; }
 .mix-panel, .booking-section {

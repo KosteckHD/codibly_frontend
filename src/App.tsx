@@ -4,6 +4,7 @@ import { Bookings } from './bookings/Bookings';
 import type { Recommendation } from './forecast/ChargingRecommendation';
 import { Forecast } from './forecast/Forecast';
 import { useLocale, usePreferences } from './preferences';
+import { LOCAL_ZONE } from './time';
 
 function Header() {
   const { language, setLanguage, theme, toggleTheme } = usePreferences();
@@ -51,7 +52,9 @@ export function App() {
       <main className="site-width" id="main">
         <div className="title-row">
           <h1>{t('pageTitle')}</h1>
-          <span className="time-zone"><Clock3 size={16} aria-hidden="true" /> {t('ukTime')}</span>
+          <span className="time-zone">
+            <Clock3 size={16} aria-hidden="true" /> <span>{t('localTime', { zone: LOCAL_ZONE })}</span>
+          </span>
         </div>
         <Forecast onChoose={useRecommendation} />
         <Bookings selection={selection} />

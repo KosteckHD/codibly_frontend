@@ -4,7 +4,7 @@ import type { EnergyDay } from '../api';
 import { Loading, Problem } from '../Feedback';
 import type { Message } from '../messages';
 import { useLocale } from '../preferences';
-import { localParts } from '../time';
+import { localParts, UK_ZONE } from '../time';
 import { useResource } from '../useResource';
 import { CleanTrend } from './CleanTrend';
 import { ChargingRecommendation, useChargingRecommendation } from './ChargingRecommendation';
@@ -75,7 +75,7 @@ export function Forecast({ onChoose }: { onChoose: (recommendation: Recommendati
   const cleanest = days.reduce<EnergyDay | undefined>((leading, day) =>
     day.cleanShare !== null && day.cleanShare > (leading?.cleanShare ?? -1) ? day : leading, undefined);
   const recommendation = charging.result.status === 'ready' ? charging.result.data.window : null;
-  const recommendedDate = recommendation ? localParts(recommendation.startsAt).date : undefined;
+  const recommendedDate = recommendation ? localParts(recommendation.startsAt, UK_ZONE).date : undefined;
   const selected = days.find((day) => day.date === (selectedDate ?? recommendedDate)) ?? cleanest ?? days[0];
 
   return (

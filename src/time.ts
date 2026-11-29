@@ -3,6 +3,7 @@ import type { Interval } from './api';
 import type { Language } from './messages';
 
 export const UK_ZONE = 'Europe/London';
+export const LOCAL_ZONE = Temporal.Now.timeZoneId();
 export const locales = { en: 'en-GB', pl: 'pl-PL' } as const;
 
 function dateFormats(locale: string) {
@@ -10,7 +11,7 @@ function dateFormats(locale: string) {
   const short = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const long = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
   const withYear = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-  const clock = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: UK_ZONE });
+  const clock = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: LOCAL_ZONE });
   const percentage = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 });
   const duration = new Intl.NumberFormat(locale, { style: 'unit', unit: 'hour', unitDisplay: 'long' });
   const time = (instant: string) => clock.format(new Date(instant));
@@ -42,16 +43,12 @@ export const formats: Record<Language, ReturnType<typeof dateFormats>> = {
   pl: dateFormats(locales.pl),
 };
 
-export const ukToday = () => Temporal.Now.plainDateISO(UK_ZONE).toString();
+export const localToday = () => Temporal.Now.plainDateISO(LOCAL_ZONE).toString();
 export const addDays = (date: string, days: number) => Temporal.PlainDate.from(date).add({ days }).toString();
 export const isDateInputValue = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date);
 
-function ukInstant(instant: string) {
-  return Temporal.Instant.from(instant).toZonedDateTimeISO(UK_ZONE);
-}
-
-export function localParts(instant: string) {
-  const zoned = ukInstant(instant);
+export function localParts(instant: string, timeZone = LOCAL_ZONE) {
+  const zoned = Temporal.Instant.from(instant).toZonedDateTimeISO(timeZone);
   return {
     date: zoned.toPlainDate().toString(),
     time: zoned.toPlainTime().toString({ smallestUnit: 'minute' }),
@@ -62,8 +59,8 @@ export function localParts(instant: string) {
 export function localTimeOptions(date: string, time: string) {
   if (!isDateInputValue(date) || !time) return [];
   const local = Temporal.PlainDateTime.from(date + 'T' + time);
-  const earlier = local.toZonedDateTime(UK_ZONE, { disambiguation: 'earlier' });
-  const later = local.toZonedDateTime(UK_ZONE, { disambiguation: 'later' });
+  const earlier = local.toZonedDateTime(LOCAL_ZONE, { disambiguation: 'earlier' });
+  const later = local.toZonedDateTime(LOCAL_ZONE, { disambiguation: 'later' });
   const candidates = earlier.equals(later) ? [earlier] : [earlier, later];
   return candidates.filter((candidate) => candidate.toPlainDateTime().equals(local)).map((candidate) => ({
     instant: candidate.toInstant().toString(),
@@ -72,7 +69,7 @@ export function localTimeOptions(date: string, time: string) {
 }
 
 export function dayStart(date: string) {
-  return Temporal.PlainDate.from(date).toZonedDateTime(UK_ZONE).toInstant().toString();
+  return Temporal.PlainDate.from(date).toZonedDateTime(LOCAL_ZONE).toInstant().toString();
 }
 
 export function addHours(instant: string, hours: number) {
